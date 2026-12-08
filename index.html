@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ruby Harrison Coaching</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RH Coaching">
+<meta name="theme-color" content="#2A0A1F">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#2A0A1F;--plum:#45102F;--ruby:#A3142A;--pink:#F8C7DC;--blush:#FCE8EF;--white:#fff;--muted:#6B1640}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--blush);font-family:Montserrat,system-ui,sans-serif;color:var(--dark);touch-action:manipulation;-webkit-text-size-adjust:100%}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:40px}
+.top{background:var(--dark);color:var(--pink);text-align:center;font-size:11px;font-weight:700;letter-spacing:3px;padding:14px 16px}
+.topwrap .back{position:absolute;left:8px;top:4px;background:none;border:0;color:var(--pink);font:700 15px Montserrat;padding:6px 8px}
+.topwrap{position:relative}
+.pad{padding:18px 16px 0}
+h1{font-size:26px;font-weight:800;margin:6px 0 2px}
+.date{color:var(--muted);font-size:14px}
+.focus{margin-top:10px;color:var(--ruby);font-weight:700;font-style:italic;font-size:14px}
+.week{display:flex;justify-content:space-between;margin:18px 0 4px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--muted)}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--pink);background:var(--white);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--white)}
+.dot.done{background:var(--ruby);border-color:var(--ruby)}
+.dot.today{border-color:var(--dark)}
+.label{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--ruby);margin:22px 0 8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:18px;font:800 17px Montserrat;cursor:pointer;text-decoration:none}
+.btn.ruby{background:var(--ruby);color:var(--white)}
+.btn.dark{background:var(--dark);color:var(--pink)}
+.btn.soft{background:var(--white);color:var(--dark);border:2px solid var(--pink)}
+.btn.done{background:var(--pink);color:var(--dark)}
+.btn small{font-weight:600;font-size:13px;opacity:.85}
+.stack>*+*{margin-top:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--white);border-radius:16px;padding:14px 8px;text-align:center}
+.tile .e{font-size:22px}
+.tile .v{font-weight:800;font-size:16px;color:var(--ruby);margin-top:4px}
+.tile .k{font-size:11px;color:var(--muted);margin-top:2px}
+.card{background:var(--white);border-radius:18px;padding:16px}
+.today-title{font-weight:800;font-size:18px}
+.muted{color:var(--muted);font-size:14px;line-height:1.45}
+.row{display:flex;align-items:center;justify-content:space-between;background:var(--white);border-radius:16px;padding:16px;font-weight:700;font-size:15px;border:0;width:100%;font-family:Montserrat;color:var(--dark);text-decoration:none}
+.row span.arrow{color:var(--ruby);font-size:20px}
+.ex{background:var(--white);border-radius:18px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+.tick{flex:0 0 32px;height:32px;border-radius:50%;border:2px solid var(--pink);background:var(--white);color:var(--white);font-size:16px;display:flex;align-items:center;justify-content:center}
+.tick.on{background:var(--ruby);border-color:var(--ruby)}
+.ex .n{font-weight:800;font-size:16px}
+.ex .s{font-weight:700;color:var(--ruby);font-size:14px;margin-top:3px}
+.ex .c{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4}
+.watch{display:inline-block;margin-top:10px;background:var(--dark);color:var(--pink);font-weight:700;font-size:13px;padding:9px 14px;border-radius:999px;text-decoration:none}
+.q{background:var(--white);border-radius:18px;padding:16px;margin-top:12px}
+.q .t{font-weight:800;font-size:15px;margin-bottom:10px}
+.q .h{font-size:12px;color:var(--muted);margin:-6px 0 10px}
+input,textarea{width:100%;border:2px solid var(--pink);border-radius:12px;padding:14px;font:500 16px Montserrat;color:var(--dark);background:var(--blush);outline:none}
+textarea{min-height:90px;resize:none}
+input:focus,textarea:focus{border-color:var(--ruby)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1 1 0;min-width:0;border:2px solid var(--pink);background:var(--blush);border-radius:12px;padding:13px 6px;font:700 14px Montserrat;color:var(--dark);text-align:center}
+.chip.on{background:var(--ruby);border-color:var(--ruby);color:var(--white)}
+.chip.big{font-size:22px;padding:10px 0}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--dark);color:var(--pink);font-weight:700;padding:14px 22px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.loading{text-align:center;padding:120px 20px;color:var(--muted);font-weight:600}
+.foot{text-align:center;font-size:11px;color:var(--ruby);margin-top:26px;letter-spacing:1px}
+.pics{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pic{position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;background:var(--blush)}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:var(--dark);color:var(--pink);font:700 12px Montserrat;line-height:22px;padding:0}
+.addpic{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:2px dashed var(--ruby);border-radius:14px;padding:16px;font:700 15px Montserrat;color:var(--ruby);background:var(--blush)}
+.addpic input{display:none}
+.banner{background:var(--dark);color:var(--pink);border-radius:18px;padding:16px;font-weight:700}
+.banner .btn{margin-top:12px}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="topwrap"><div class="top">RUBY HARRISON COACHING</div></div><div class="loading">Loading your day&#x2026;</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var API="https://script.google.com/macros/s/AKfycbzq-yF6AocIuXIBfyyTy5HmenRxRAYqiICxclF2R-SMFRMjWqmBykyzmnuh249_aNU/exec";
+function apiCall(fn,args){
+  return fetch(API,{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
+    .then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error);return j.result});
+}
+var google={script:{}};
+Object.defineProperty(google.script,'run',{get:function(){
+  var ok=function(){},bad=function(){};
+  var o={withSuccessHandler:function(f){ok=f;return o},withFailureHandler:function(f){bad=f;return o}};
+  ['getData','saveLog','uploadPic','saveCheckin','listClients','addClient'].forEach(function(n){o[n]=function(){apiCall(n,[].slice.call(arguments)).then(function(r){ok(r)},function(e){bad(e)})}});
+  return o;
+}});
+</script>
+<script>
+var CLIENT = (new URLSearchParams(location.search).get('c')||'').trim();
+var D = null, view = 'home', session = null, form = {}, pics = [], busy = 0;
+var DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show')},2200)}
+function go(v,s){if(v==='checkin'&&view!=='checkin')form={};view=v;session=s||null;render();window.scrollTo(0,0)}
+function sessions(){var seen={},out=[];D.workouts.forEach(function(w){if(!seen[w.session]){seen[w.session]=1;out.push(w.session)}});return out}
+function header(back){return '<div class="topwrap"><div class="top">RUBY HARRISON COACHING</div>'+(back?'<button class="back" onclick="go(\'home\')">\u2039 Back</button>':'')+'</div>'}
+
+function render(){
+  var a=document.getElementById('app');
+  if(view==='home') a.innerHTML=home();
+  if(view==='log') a.innerHTML=logView();
+  if(view==='workout') a.innerHTML=workoutView();
+  if(view==='checkin') a.innerHTML=checkinView();
+  if(view==='done') a.innerHTML=doneView();
+}
+
+function home(){
+  var t=D.schedule[D.weekday]||'', logged=!!D.todayLog, h=header(false)+'<div class="pad">';
+  h+='<h1>Hi '+esc(D.name||'')+' \ud83d\udc4b</h1><div class="date">'+esc(D.prettyDate)+'</div>';
+  if(D.focus) h+='<div class="focus">\ud83d\udc8e '+esc(D.focus)+'</div>';
+  h+='<div class="week">';
+  D.week.forEach(function(d,i){var done=D.loggedDates.indexOf(d)>-1;h+='<div class="day"><div class="dot'+(done?' done':'')+(d===D.today?' today':'')+'">'+(done?'\u2713':'')+'</div>'+DAYS[i]+'</div>'});
+  h+='</div>';
+  h+='<div style="margin-top:14px">'+(logged
+    ?'<button class="btn done" onclick="openLog()">\u2705 Day logged <small>\u00b7 tap to edit</small></button>'
+    :'<button class="btn ruby" onclick="openLog()">Log my day <small>\u00b7 1 min</small></button>')+'</div>';
+  if(D.weekday==='Sunday') h+='<div class="banner" style="margin-top:12px">It\'s check-in day \ud83d\udcdd<button class="btn ruby" onclick="go(\'checkin\')">Do my check-in</button></div>';
+  h+='<div class="label">TODAY\'S TARGETS</div><div class="tiles">'+
+     '<div class="tile"><div class="e">\ud83d\udeb6\u200d\u2640\ufe0f</div><div class="v">'+esc(D.steps)+'</div><div class="k">steps</div></div>'+
+     '<div class="tile"><div class="e">\ud83d\udca7</div><div class="v">'+esc(D.water)+'</div><div class="k">water</div></div>'+
+     '<div class="tile"><div class="e">\ud83c\udf57</div><div class="v">'+esc(D.protein)+'</div><div class="k">protein</div></div></div>';
+  h+='<div class="label">TODAY</div>';
+  if(t){h+='<div class="card"><div class="today-title">'+esc(t)+'</div><div class="muted" style="margin:4px 0 14px">'+D.workouts.filter(function(w){return w.session===t}).length+' exercises \u00b7 videos for every one</div><button class="btn dark" onclick="go(\'workout\',\''+esc(t).replace(/'/g,"\\'")+'\')">Start workout \u203a</button></div>'}
+  else{h+='<div class="card"><div class="today-title">Rest day \ud83d\udecb\ufe0f</div><div class="muted" style="margin-top:4px">No gym today. Get your steps in and let your muscles recover.</div></div>'}
+  h+='<div class="label">ALL WORKOUTS</div><div class="stack">';
+  sessions().forEach(function(s){h+='<button class="row" onclick="go(\'workout\',\''+esc(s).replace(/'/g,"\\'")+'\')">'+esc(s)+'<span class="arrow">\u203a</span></button>'});
+  h+='</div><div class="label">MY WEEK</div><div class="stack">';
+  h+='<button class="row" onclick="go(\'checkin\')">\ud83d\udcdd Sunday check-in<span class="arrow">\u203a</span></button>';
+  if(D.photos) h+='<a class="row" href="'+esc(D.photos)+'" target="_blank">\ud83d\udcf8 Upload my photos<span class="arrow">\u203a</span></a>';
+  if(D.whatsapp) h+='<a class="row" href="https://wa.me/'+esc(D.whatsapp)+'" target="_blank">\ud83d\udcac Message Ruby<span class="arrow">\u203a</span></a>';
+  h+='</div><div class="foot">@rubyharrisonfit</div></div>';
+  return h;
+}
+
+function openLog(){pics=[];var l=D.todayLog||{};form={weight:l.weight||'',steps:l.steps||'',trained:l.trained||'',water:l.water||'',feel:l.feel||'',note:l.note||''};go('log')}
+function chips(field,opts,big){return '<div class="chips">'+opts.map(function(o){var v=o[0],lab=o[1]||o[0];return '<button class="chip'+(big?' big':'')+(String(form[field])===String(v)?' on':'')+'" onclick="pick(\''+field+'\',\''+v+'\')">'+lab+'</button>'}).join('')+'</div>'}
+function pick(f,v){form[f]=v;render()}
+function keep(el){form[el.name]=el.value}
+
+function logView(){
+  var h=header(true)+'<div class="pad"><h1>Log my day</h1><div class="date">'+esc(D.prettyDate)+'</div>';
+  h+='<div class="q"><div class="t">\u2696\ufe0f Weight this morning</div><div class="h">Only on your weigh-in days. Leave blank if not.</div><input name="weight" inputmode="decimal" placeholder="e.g. 64.2" value="'+esc(form.weight)+'" oninput="keep(this)"></div>';
+  h+='<div class="q"><div class="t">\ud83d\udeb6\u200d\u2640\ufe0f Steps today</div><input name="steps" inputmode="numeric" placeholder="e.g. 8500" value="'+esc(form.steps)+'" oninput="keep(this)"></div>';
+  h+='<div class="q"><div class="t">\ud83c\udfcb\ufe0f Did you train today?</div>'+chips('trained',[['Yes'],['No'],['Rest day']])+'</div>';
+  h+='<div class="q"><div class="t">\ud83d\udca7 Water</div>'+chips('water',[['Hit it'],['Nearly'],['Not today']])+'</div>';
+  h+='<div class="q"><div class="t">How do you feel today?</div>'+chips('feel',[['1','\ud83d\ude29'],['2','\ud83d\ude15'],['3','\ud83d\ude10'],['4','\ud83d\ude42'],['5','\ud83d\udd25']],true)+'</div>';
+  h+='<div class="q"><div class="t">\ud83d\udcf8 Food photos</div><div class="h">Snap your meals through the day and add them here before you submit (up to 6).</div>';
+  if(pics.length){h+='<div class="pics" style="margin:0 0 10px">';pics.forEach(function(p,i){h+='<div class="pic"><img src="'+p+'"><button onclick="dropPic('+i+')">\u2715</button></div>'});h+='</div>'}
+  if(busy) h+='<div class="muted" style="margin-bottom:10px">Adding photos\u2026</div>';
+  if(pics.length<6) h+='<label class="addpic">+ Add photos<input type="file" accept="image/*" multiple onchange="addPics(this)"></label>';
+  h+='</div>';
+  h+='<div class="q"><div class="t">Anything you want to tell me?</div><textarea name="note" placeholder="Wins, cravings, a rubbish day, anything\u2026" oninput="keep(this)">'+esc(form.note)+'</textarea></div>';
+  h+='<div style="margin-top:16px"><button class="btn ruby" id="save" onclick="saveLog()">Submit to Ruby \u2713</button></div></div>';
+  return h;
+}
+function dropPic(i){pics.splice(i,1);render()}
+function addPics(input){
+  var files=[].slice.call(input.files||[]).slice(0,6-pics.length);
+  if(!files.length) return;
+  busy+=files.length;render();
+  files.forEach(function(f){
+    var r=new FileReader();
+    r.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var s=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement('canvas');
+        c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        if(pics.length<6) pics.push(c.toDataURL('image/jpeg',0.6));
+        busy--;render();
+      };
+      img.onerror=function(){busy--;render();toast('Couldn\'t add that photo')};
+      img.src=r.result;
+    };
+    r.readAsDataURL(f);
+  });
+}
+function saveLog(){
+  if(busy){toast('Hang on, photos still adding');return}
+  var b=document.getElementById('save');b.disabled=true;
+  var sent=JSON.parse(JSON.stringify(form)),n=pics.length;sent.pics=n;
+  function finish(ids){
+    var payload=JSON.parse(JSON.stringify(form));payload.picIds=ids;payload.client=CLIENT;
+    google.script.run.withFailureHandler(function(){toast('That didn\'t send. Open Log my day and press Submit again')}).saveLog(payload);
+    D.todayLog=JSON.parse(JSON.stringify(form));
+    if(D.loggedDates.indexOf(D.today)<0) D.loggedDates.push(D.today);
+    form=sent;pics=[];go('done');
+  }
+  if(!n){finish([]);return}
+  var ids=[],left=n,done=0;
+  b.textContent='Sending photos 0/'+n+'\u2026 keep this open';
+  pics.forEach(function(p,i){
+    function one(id){if(id) ids[i]=id;left--;done++;b.textContent='Sending photos '+done+'/'+n+'\u2026 keep this open';if(!left) finish(ids.filter(Boolean))}
+    google.script.run.withSuccessHandler(one).withFailureHandler(function(){one(null)}).uploadPic(p,i+1,CLIENT);
+  });
+}
+function num(s){var n=parseFloat(String(s||'').replace(/[^0-9.]/g,''));return isNaN(n)?0:n}
+function doneView(){
+  var r=[],f=form,target=num(D.steps),steps=num(f.steps);
+  if(f.steps){
+    if(target&&steps>=target) r.push(['\ud83d\udeb6\u200d\u2640\ufe0f','Steps smashed',Number(steps).toLocaleString('en-GB')+' steps. That\'s your target done, love that.']);
+    else if(target&&steps>=target*0.8) r.push(['\ud83d\udeb6\u200d\u2640\ufe0f','So close on steps',Number(steps).toLocaleString('en-GB')+' steps. A little walk tomorrow and you\'re there.']);
+    else r.push(['\ud83d\udeb6\u200d\u2640\ufe0f','Steps logged','Tomorrow, try a 10 min walk after a meal. It adds up so quick.']);
+  }
+  if(f.trained==='Yes') r.push(['\ud83c\udfcb\ufe0f','Session done','Another one in the bank. This is how muscle gets built.']);
+  if(f.trained==='Rest day') r.push(['\ud83d\udecb\ufe0f','Rest day','Rest is when your muscles actually grow, so enjoy it.']);
+  if(f.trained==='No') r.push(['\ud83e\udd0d','No session today','No stress at all. Your steps and food still count massively.']);
+  if(f.water==='Hit it') r.push(['\ud83d\udca7','Water hit','Hydrated and thriving. Your training will thank you.']);
+  if(f.water==='Nearly') r.push(['\ud83d\udca7','Nearly on water','Keep a bottle on you tomorrow and sip as you go.']);
+  if(f.water==='Not today') r.push(['\ud83d\udca7','Water','Tomorrow, have a big glass as soon as you wake up. Easy win.']);
+  if(f.weight) r.push(['\u2696\ufe0f','Weigh-in logged','Remember, I look at the trend, not one number. Don\'t read into it.']);
+  if(f.feel==='1'||f.feel==='2') r.push(['\ud83e\udef6','Rough day','Thank you for telling me. I\'ll check in with you.']);
+  if(f.feel==='4'||f.feel==='5') r.push(['\ud83d\udd25','Feeling good','Love that for you. Keep that energy going.']);
+  if(f.pics) r.push(['\ud83d\udcf8','Food photos sent',f.pics+' photo'+(f.pics>1?'s':'')+' sent. I\'ll have a look.']);
+  if(f.note) r.push(['\ud83d\udc8c','Message sent','I\'ll read this and get back to you.']);
+  var h=header(false)+'<div class="pad"><div style="text-align:center;padding:16px 0 6px"><div style="font-size:46px">\ud83d\udc8e</div><h1>Sent to Ruby!</h1><div class="date">Here\'s your day</div></div><div class="stack" style="margin-top:14px">';
+  r.forEach(function(x){h+='<div class="ex"><div style="font-size:26px;line-height:1">'+x[0]+'</div><div><div class="n">'+x[1]+'</div><div class="c" style="font-size:14px">'+esc(x[2])+'</div></div></div>'});
+  h+='</div><div style="margin-top:18px"><button class="btn ruby" onclick="go(\'home\')">Done \u2713</button></div></div>';
+  return h;
+}
+
+function ticks(){try{return JSON.parse(localStorage.getItem('rhc_'+D.today)||'{}')}catch(e){return{}}}
+function tick(k){var t=ticks();t[k]=!t[k];try{localStorage.setItem('rhc_'+D.today,JSON.stringify(t))}catch(e){}render()}
+function workoutView(){
+  var list=D.workouts.filter(function(w){return w.session===session}),t=ticks();
+  var h=header(true)+'<div class="pad"><h1>'+esc(session)+'</h1><div class="date">Rest 2\u20133 mins between sets. Last 2 reps should feel hard.</div><div class="stack" style="margin-top:16px">';
+  list.forEach(function(w,i){var k=session+'|'+i;h+='<div class="ex"><button class="tick'+(t[k]?' on':'')+'" onclick="tick(\''+esc(k).replace(/'/g,"\\'")+'\')">\u2713</button><div><div class="n">'+esc(w.name)+'</div><div class="s">'+esc(w.sets)+'</div><div class="c">'+esc(w.cue)+'</div>'+(w.video?'<a class="watch" href="'+esc(w.video)+'" target="_blank">\u25b6 Watch how</a>':'')+'</div></div>'});
+  h+='</div><div style="margin-top:16px"><button class="btn ruby" onclick="go(\'home\');toast(\'Session done \ud83d\udcaa\')">Finished \u2713</button></div></div>';
+  return h;
+}
+
+function checkinView(){
+  var h=header(true)+'<div class="pad"><h1>Sunday check-in</h1><div class="date">Takes 5 mins. I\'ll reply on Monday \ud83d\udc8c</div>';
+  h+='<div class="q"><div class="t">\ud83c\udfc6 Biggest win this week</div><textarea name="win" oninput="keep(this)">'+esc(form.win)+'</textarea></div>';
+  h+='<div class="q"><div class="t">\ud83d\ude2e\u200d\ud83d\udca8 What did you struggle with?</div><textarea name="struggle" oninput="keep(this)">'+esc(form.struggle)+'</textarea></div>';
+  h+='<div class="q"><div class="t">\u26a1 Energy this week</div>'+chips('energy',[['1'],['2'],['3'],['4'],['5']])+'</div>';
+  h+='<div class="q"><div class="t">\ud83d\ude34 Sleep this week</div>'+chips('sleep',[['1'],['2'],['3'],['4'],['5']])+'</div>';
+  h+='<div class="q"><div class="t">\ud83c\udf7d\ufe0f Hunger this week</div><div class="h">1 = never hungry, 5 = starving</div>'+chips('hunger',[['1'],['2'],['3'],['4'],['5']])+'</div>';
+  h+='<div class="q"><div class="t">\u2753 Anything you want to ask me?</div><textarea name="question" oninput="keep(this)">'+esc(form.question)+'</textarea></div>';
+  h+='<div class="q"><div class="t">\ud83d\udcf8 Uploaded your 4 progress photos?</div>'+chips('photos',[['Yes'],['Not yet']])+(D.photos?'<a class="watch" href="'+esc(D.photos)+'" target="_blank">Open my photo folder</a>':'')+'</div>';
+  h+='<div style="margin-top:16px"><button class="btn ruby" id="save" onclick="saveCheckin()">Submit to Ruby \u2713</button></div></div>';
+  return h;
+}
+function saveCheckin(){
+  var b=document.getElementById('save');b.disabled=true;b.textContent='Sending to Ruby\u2026';
+  google.script.run.withSuccessHandler(function(){form={};go('home');toast('Check-in sent! Speak Monday \ud83d\udc8c')})
+    .withFailureHandler(function(){b.disabled=false;b.textContent='Submit to Ruby \u2713';toast('Didn\'t send, try again')}).saveCheckin(Object.assign({client:CLIENT},form));
+}
+
+if(!CLIENT){document.getElementById('app').innerHTML=header(false)+'<div class="loading">This link is missing your name. Ask Ruby to send it again \ud83d\udc8e</div>'}else google.script.run.withSuccessHandler(function(d){D=d;render()})
+  .withFailureHandler(function(){document.getElementById('app').innerHTML=header(false)+'<div class="loading">Couldn\'t load. Pull down to refresh.</div>'}).getData(CLIENT);
+</script>
+</body>
+</html>
