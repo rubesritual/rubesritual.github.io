@@ -1,78 +1,155 @@
-<!DOCTYPE html><html><head><title>RH Coach</title><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<!DOCTYPE html><html><head><title>RH Coach</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RH Coach">
+<meta name="theme-color" content="#2A0A1F">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--dark:#2A0A1F;--ruby:#A3142A;--pink:#F8C7DC;--blush:#FCE8EF;--muted:#6B1640}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--blush);font-family:Montserrat,sans-serif;color:var(--dark)}
-.app{max-width:480px;margin:0 auto;padding-bottom:40px}
-.top{background:var(--dark);color:var(--pink);text-align:center;font-size:11px;font-weight:700;letter-spacing:3px;padding:14px}
+.app{max-width:520px;margin:0 auto;padding-bottom:60px}
+.top{background:var(--dark);color:var(--pink);text-align:center;font-size:11px;font-weight:700;letter-spacing:3px;padding:14px;position:relative}
+.top .back{position:absolute;left:8px;top:6px;background:none;border:0;color:var(--pink);font:700 15px Montserrat;padding:4px 8px}
 .pad{padding:18px 16px}
 h1{font-size:24px;font-weight:800;margin:4px 0 4px}
-.sub{color:var(--muted);font-size:14px}
+.sub{color:var(--muted);font-size:14px;line-height:1.4}
 .card{background:#fff;border-radius:18px;padding:16px;margin-top:14px}
-.t{font-weight:800;font-size:14px;margin:12px 0 8px}
-input{width:100%;border:2px solid var(--pink);border-radius:12px;padding:13px;font:500 16px Montserrat;background:var(--blush);color:var(--dark);outline:none}
+.t{font-weight:800;font-size:14px;margin:14px 0 8px}
+.h{font-size:12px;color:var(--muted);margin:-4px 0 8px;line-height:1.4}
+input,select{width:100%;border:2px solid var(--pink);border-radius:12px;padding:12px;font:500 16px Montserrat;background:var(--blush);color:var(--dark);outline:none}
+select{appearance:none;-webkit-appearance:none}
 .days{display:flex;gap:6px}
 .d{flex:1;border:2px solid var(--pink);background:var(--blush);border-radius:10px;padding:11px 0;font:700 13px Montserrat;color:var(--dark)}
 .d.on{background:var(--ruby);border-color:var(--ruby);color:#fff}
+.types{display:flex;gap:10px}
+.type{flex:1;border:2px solid var(--pink);background:var(--blush);border-radius:14px;padding:14px 10px;text-align:left;font:700 15px Montserrat;color:var(--dark)}
+.type small{display:block;font-weight:500;font-size:12px;margin-top:4px;line-height:1.35;color:var(--muted)}
+.type.on{background:var(--ruby);border-color:var(--ruby);color:#fff}.type.on small{color:#fde}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:800 16px Montserrat;text-align:center;text-decoration:none;margin-top:14px;cursor:pointer}
 .ruby{background:var(--ruby);color:#fff}.darkb{background:var(--dark);color:var(--pink)}.soft{background:var(--blush);color:var(--dark);border:2px solid var(--pink)}
-.label{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--ruby);margin:24px 0 4px}
-.cl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--blush)}
+.label{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--ruby);margin:26px 0 4px}
+.cl{padding:14px 0;border-bottom:1px solid var(--blush)}
 .cl:last-child{border-bottom:0}
-.cl b{font-size:15px}
-.mini{font:700 12px Montserrat;padding:8px 10px;border-radius:999px;text-decoration:none;white-space:nowrap}
+.cl b{font-size:16px}
+.tag{font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 7px;border-radius:999px;background:var(--blush);color:var(--ruby);margin-left:6px;vertical-align:middle}
+.minis{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mini{font:700 12px Montserrat;padding:8px 11px;border-radius:999px;text-decoration:none;white-space:nowrap;border:0;cursor:pointer}
 .ok{background:var(--dark);color:var(--pink);border-radius:18px;padding:16px;margin-top:14px}
 .ok .btn{margin-top:10px}
-.small{font-size:12px;color:var(--muted);margin-top:8px;word-break:break-all}
-</style></head><body><div class="app">
-<div class="top">RUBY HARRISON COACHING &middot; COACH</div>
-<div class="pad">
-<h1>Your clients &#x1F48E;</h1><div class="sub">Add someone new and send them their app.</div>
-<div class="card">
-<div style="font-weight:800;font-size:17px">+ Add a new client</div>
-<div class="t">First name</div><input id="name" placeholder="e.g. Kat">
-<div class="t">Daily steps</div><input id="steps" value="8,000">
-<div class="t">Water</div><input id="water" value="2.5 litres">
-<div class="t">Protein</div><input id="protein" value="120g">
-<div class="t">Training days</div><div class="days" id="days"></div>
-<button class="btn ruby" id="go" onclick="add()">Create their app</button>
-</div>
-<div id="result"></div>
-<div class="label">MY CLIENTS</div>
-<div class="card" id="list">Loading&hellip;</div>
-</div></div>
+.small{font-size:12px;margin-top:8px;word-break:break-all}
+.sess{background:#fff;border-radius:18px;padding:14px;margin-top:14px;border:2px solid var(--pink)}
+.ex{background:var(--blush);border-radius:14px;padding:10px;margin-top:10px;position:relative}
+.ex input{background:#fff;padding:10px;font-size:15px}
+.ex .row2{display:flex;gap:8px;margin-top:8px}
+.ex .row2 input:first-child{flex:0 0 38%}
+.x{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:0;background:var(--dark);color:var(--pink);font:700 13px Montserrat}
+.link{background:none;border:0;color:var(--ruby);font:700 14px Montserrat;padding:10px 0;cursor:pointer}
+.dayrow{display:flex;align-items:center;gap:10px;margin-top:8px}
+.dayrow b{flex:0 0 96px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--dark);color:var(--pink);font-weight:700;padding:14px 22px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:9}
+.toast.show{opacity:1}
+</style></head><body><div class="app" id="app"></div><div class="toast" id="toast"></div>
+<datalist id="lib"></datalist>
 <script>
 var API="https://script.google.com/macros/s/AKfycbzq-yF6AocIuXIBfyyTy5HmenRxRAYqiICxclF2R-SMFRMjWqmBykyzmnuh249_aNU/exec";
-function apiCall(fn,args){
+function api(fn){var args=[].slice.call(arguments,1);
   return fetch(API,{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
-    .then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error);return j.result});
-}
-var google={script:{}};
-Object.defineProperty(google.script,'run',{get:function(){
-  var ok=function(){},bad=function(){};
-  var o={withSuccessHandler:function(f){ok=f;return o},withFailureHandler:function(f){bad=f;return o}};
-  ['getData','saveLog','uploadPic','saveCheckin','listClients','addClient'].forEach(function(n){o[n]=function(){apiCall(n,[].slice.call(arguments)).then(function(r){ok(r)},function(e){bad(e)})}});
-  return o;
-}});
-</script>
-<script>
+    .then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error);return j.result});}
 var KEY=(new URLSearchParams(location.search).get('k')||'');
-var DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],picked={Monday:1,Wednesday:1,Friday:1};
+var DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+var picked={Monday:1,Wednesday:1,Friday:1},ctype='Simple',clients=null,LIB=[],LIBMAP={},result='',W=null,WCODE='',busy=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function drawDays(){document.getElementById('days').innerHTML=DAYS.map(function(d){return '<button class="d'+(picked[d]?' on':'')+'" onclick="tog(\''+d+'\')">'+d.slice(0,2)+'</button>'}).join('')}
-function tog(d){picked[d]=!picked[d];drawDays()}
+function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show')},2400)}
+function bar(back){return '<div class="top">'+(back?'<button class="back" onclick="home()">‹ Back</button>':'')+(back?'COACH':'RUBY HARRISON COACHING &middot; COACH')+'</div>'}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function wa(c){var m='Hey '+c.name+'! Here is your Ruby Harrison Coaching app 💎\n\n'+c.link+'\n\nTap it, then tap the share button at the bottom of Safari and press "Add to Home Screen" so it sits on your phone like an app. Log your day in it every night, it only takes 10 mins xx';return 'https://wa.me/?text='+encodeURIComponent(m)}
-function list(){google.script.run.withSuccessHandler(function(cs){document.getElementById('list').innerHTML=cs.length?cs.map(function(c){return '<div class="cl"><b>'+esc(c.name)+'</b><span><a class="mini darkb" href="'+esc(wa(c))+'" target="_blank">Send link</a> <a class="mini soft" href="'+esc(c.sheet)+'" target="_blank">Progress</a></span></div>'}).join(''):'No clients yet'}).withFailureHandler(function(e){document.getElementById('list').textContent='Could not load: '+e.message}).listClients(KEY)}
-function add(){
-  var n=document.getElementById('name').value.trim();if(!n){alert('Pop their name in first');return}
-  var b=document.getElementById('go');b.disabled=true;b.textContent='Creating '+n+'’s app…';
-  var d={name:n,steps:document.getElementById('steps').value,water:document.getElementById('water').value,protein:document.getElementById('protein').value,days:DAYS.filter(function(x){return picked[x]})};
-  google.script.run.withSuccessHandler(function(c){
-    b.disabled=false;b.textContent='Create their app';document.getElementById('name').value='';
-    document.getElementById('result').innerHTML='<div class="ok"><div style="font-weight:800;font-size:17px">✅ '+esc(c.name)+'’s app is ready</div><div class="small" style="color:var(--pink)">'+esc(c.link)+'</div><a class="btn ruby" href="'+esc(wa(c))+'" target="_blank">Send it to '+esc(c.name)+' on WhatsApp</a><a class="btn soft" href="'+esc(c.sheet)+'" target="_blank">Open '+esc(c.name)+'’s sheet (workouts, targets)</a></div>';
-    list();
-  }).withFailureHandler(function(e){b.disabled=false;b.textContent='Create their app';alert('Something went wrong: '+e.message)}).addClient(d,KEY);
+
+// ---------- HOME ----------
+var F={name:'',steps:'8,000',water:'2.5 litres',protein:'120g',start:today()};
+function keepF(el){F[el.id]=el.value}
+function home(){W=null;window.scrollTo(0,0);
+  var h=bar(false)+'<div class="pad"><h1>Your clients 💎</h1><div class="sub">Add someone new, set their workouts, send them their app.</div>';
+  h+='<div class="card"><div style="font-weight:800;font-size:17px">+ Add a new client</div>';
+  h+='<div class="t">Which version?</div><div class="types">'+
+     '<button class="type'+(ctype==='Simple'?' on':'')+'" onclick="ctype=\'Simple\';home()">Simple<small>Quick daily app + a Progress sheet with weekly averages</small></button>'+
+     '<button class="type'+(ctype==='Advanced'?' on':'')+'" onclick="ctype=\'Advanced\';home()">Advanced<small>Detailed app that fills in their full tracker for you</small></button></div>';
+  h+='<div class="t">First name</div><input id="name" placeholder="e.g. Kat" value="'+esc(F.name)+'" oninput="keepF(this)">';
+  h+='<div class="t">Start date</div><input id="start" type="date" value="'+esc(F.start)+'" oninput="keepF(this)">';
+  h+='<div class="t">Daily steps</div><input id="steps" value="'+esc(F.steps)+'" oninput="keepF(this)">';
+  h+='<div class="t">Water</div><input id="water" value="'+esc(F.water)+'" oninput="keepF(this)">';
+  h+='<div class="t">Protein</div><input id="protein" value="'+esc(F.protein)+'" oninput="keepF(this)">';
+  h+='<button class="btn ruby" id="go" onclick="add()">Create their app</button>';
+  h+='<div class="h" style="margin-top:10px">Next you\'ll pick their workouts and training days.</div></div>';
+  h+=result;
+  h+='<div class="label">MY CLIENTS</div><div class="card" id="list">'+(clients?listHtml():'Loading…')+'</div>';
+  h+='<div class="sub" style="margin-top:18px;font-size:12px">Add your own exercises and video links in the 📚 Exercise Library tab of your Client List sheet. They\'ll show up here automatically.</div>';
+  h+='</div>';
+  document.getElementById('app').innerHTML=h;
 }
-drawDays();list();
+function listHtml(){
+  if(!clients.length) return 'No clients yet';
+  return clients.map(function(c,i){return '<div class="cl"><b>'+esc(c.name)+'</b><span class="tag">'+c.type.toUpperCase()+'</span><div class="minis">'+
+    '<a class="mini darkb" href="'+esc(wa(c))+'" target="_blank">Send link</a>'+
+    '<button class="mini ruby" onclick="openW('+i+')">Workouts</button>'+
+    (c.tracker?'<a class="mini soft" href="'+esc(c.tracker)+'" target="_blank">Tracker</a>':'')+
+    '<a class="mini soft" href="'+esc(c.sheet)+'" target="_blank">Progress</a>'+
+    '<a class="mini soft" href="'+esc(c.link)+'" target="_blank">Preview app</a></div></div>'}).join('');
+}
+function loadClients(){api('listClients',KEY).then(function(cs){clients=cs;var el=document.getElementById('list');if(el)el.innerHTML=listHtml()},function(e){var el=document.getElementById('list');if(el)el.textContent='Could not load: '+e.message})}
+function add(){
+  if(busy)return;var n=String(F.name||'').trim();if(!n){toast('Pop their name in first');return}
+  busy=true;var b=document.getElementById('go');b.textContent='Creating '+n+'’s app…';
+  api('addClient',{name:n,type:ctype,start:F.start,steps:F.steps,water:F.water,protein:F.protein},KEY).then(function(c){
+    busy=false;F.name='';
+    result='<div class="ok"><div style="font-weight:800;font-size:17px">✅ '+esc(c.name)+'’s '+c.type.toLowerCase()+' app is ready</div><div class="small">'+esc(c.link)+'</div>'+
+      '<a class="btn ruby" href="'+esc(wa(c))+'" target="_blank">Send it to '+esc(c.name)+' on WhatsApp</a>'+
+      (c.tracker?'<a class="btn soft" href="'+esc(c.tracker)+'" target="_blank">Open '+esc(c.name)+'’s tracker</a>':'')+'</div>';
+    clients=null;loadClients();
+    W={name:c.name,sessions:[{name:'',ex:[{name:'',sets:'',cue:''}]}],schedule:{}};WCODE=c.code;
+    DAYS.forEach(function(d){W.schedule[d]=''});
+    drawW();toast('Now pick '+c.name+'’s workouts 💪');
+  },function(e){busy=false;b.textContent='Create their app';alert('Something went wrong: '+e.message)});
+}
+
+// ---------- WORKOUT BUILDER ----------
+function openW(i){var c=clients[i];WCODE=c.code;document.getElementById('app').innerHTML=bar(true)+'<div class="pad"><h1>'+esc(c.name)+'’s workouts</h1><div class="sub">Loading…</div></div>';window.scrollTo(0,0);
+  api('getWorkouts',WCODE,KEY).then(function(w){W=w;if(!W.sessions.length)W.sessions=[{name:'',ex:[{name:'',sets:'',cue:''}]}];drawW()},function(e){alert('Could not load: '+e.message);home()})}
+function names(){return W.sessions.map(function(s){return String(s.name||'').trim()}).filter(Boolean)}
+function drawW(){
+  var h=bar(true)+'<div class="pad"><h1>'+esc(W.name)+'’s workouts</h1><div class="sub">Name each workout, then add exercises from your library (start typing) or type your own.</div>';
+  W.sessions.forEach(function(s,i){
+    h+='<div class="sess"><div class="t" style="margin-top:0">Workout '+(i+1)+'</div><input placeholder="e.g. Glutes & Hamstrings" value="'+esc(s.name)+'" oninput="W.sessions['+i+'].name=this.value" onchange="drawDays()">';
+    s.ex.forEach(function(x,j){
+      h+='<div class="ex"><button class="x" onclick="delEx('+i+','+j+')">✕</button>'+
+        '<input list="lib" placeholder="Exercise (start typing)" value="'+esc(x.name)+'" oninput="W.sessions['+i+'].ex['+j+'].name=this.value" onchange="autoCue('+i+','+j+',this)">'+
+        '<div class="row2"><input placeholder="Sets x reps" value="'+esc(x.sets)+'" oninput="W.sessions['+i+'].ex['+j+'].sets=this.value">'+
+        '<input id="cue'+i+'_'+j+'" placeholder="Coaching tip (optional)" value="'+esc(x.cue)+'" oninput="W.sessions['+i+'].ex['+j+'].cue=this.value"></div></div>';
+    });
+    h+='<button class="link" onclick="addEx('+i+')">+ Add exercise</button>'+(W.sessions.length>1?' &nbsp; <button class="link" style="color:var(--muted)" onclick="delS('+i+')">Delete this workout</button>':'')+'</div>';
+  });
+  h+='<button class="btn soft" onclick="addS()">+ Add another workout</button>';
+  h+='<div class="label">TRAINING DAYS</div><div class="card" id="daysbox"></div>';
+  h+='<button class="btn ruby" id="savew" onclick="saveW()">Save workouts ✓</button></div>';
+  document.getElementById('app').innerHTML=h;drawDays();
+}
+function drawDays(){var el=document.getElementById('daysbox');if(!el)return;var ns=names();
+  el.innerHTML='<div class="h" style="margin:0 0 4px">Pick which workout goes on each day. Leave as Rest for rest days.</div>'+DAYS.map(function(d){
+    var v=W.schedule[d]||'';return '<div class="dayrow"><b>'+d+'</b><select onchange="W.schedule[\''+d+'\']=this.value"><option value="">Rest</option>'+
+      ns.map(function(n){return '<option'+(n===v?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select></div>'}).join('')}
+function autoCue(i,j,el){var L=LIBMAP[String(el.value).toLowerCase()];var x=W.sessions[i].ex[j];if(L&&!x.cue){x.cue=L.cue;var c=document.getElementById('cue'+i+'_'+j);if(c)c.value=L.cue}}
+function addEx(i){W.sessions[i].ex.push({name:'',sets:'',cue:''});drawW()}
+function delEx(i,j){W.sessions[i].ex.splice(j,1);drawW()}
+function addS(){W.sessions.push({name:'',ex:[{name:'',sets:'',cue:''}]});drawW()}
+function delS(i){if(confirm('Delete this whole workout?')){W.sessions.splice(i,1);drawW()}}
+function saveW(){
+  var ns=names();DAYS.forEach(function(d){if(ns.indexOf(W.schedule[d])<0)W.schedule[d]=''});
+  if(!ns.length){toast('Give your workout a name first');return}
+  var b=document.getElementById('savew');b.disabled=true;b.textContent='Saving…';
+  api('saveWorkouts',WCODE,{sessions:W.sessions,schedule:W.schedule},KEY).then(function(){toast('Saved! It’s in their app now ✅');home()},
+    function(e){b.disabled=false;b.textContent='Save workouts ✓';alert('Could not save: '+e.message)});
+}
+
+home();loadClients();
+api('getLibrary',KEY).then(function(l){LIB=l;LIBMAP={};document.getElementById('lib').innerHTML=l.map(function(x){LIBMAP[x.name.toLowerCase()]=x;return '<option value="'+esc(x.name)+'">'+esc(x.group)+'</option>'}).join('')});
 </script></body></html>
