@@ -144,7 +144,48 @@ function chips(field,opts,big){return '<div class="chips">'+opts.map(function(o)
 function pick(f,v){form[f]=v;render()}
 function keep(el){form[el.name]=el.value}
 
+function sec(t){return '<div class="label" style="margin-top:26px">'+t+'</div>'}
+function inp(name,label,ph,mode,help){return '<div class="q"><div class="t">'+label+'</div>'+(help?'<div class="h">'+help+'</div>':'')+'<input name="'+name+'" inputmode="'+(mode||'decimal')+'" placeholder="'+ph+'" value="'+esc(form[name])+'" oninput="keep(this)"></div>'}
+function scale(name,label,help){return '<div class="q"><div class="t">'+label+'</div>'+(help?'<div class="h">'+help+'</div>':'')+chips(name,[['1'],['2'],['3'],['4'],['5']])+'</div>'}
+function picsBox(){var h='<div class="q"><div class="t">📸 Food photos</div><div class="h">Snap your meals through the day and add them here before you submit (up to 6).</div>';
+  if(pics.length){h+='<div class="pics" style="margin:0 0 10px">';pics.forEach(function(p,i){h+='<div class="pic"><img src="'+p+'"><button onclick="dropPic('+i+')">✕</button></div>'});h+='</div>'}
+  if(busy) h+='<div class="muted" style="margin-bottom:10px">Adding photos…</div>';
+  if(pics.length<6) h+='<label class="addpic">+ Add photos<input type="file" accept="image/*" multiple onchange="addPics(this)"></label>';
+  return h+'</div>'}
+function advLogView(){
+  var h=header(true)+'<div class="pad"><h1>Log my day</h1><div class="date">'+esc(D.prettyDate)+' · fill in what you can</div>';
+  h+=sec('BODY');
+  h+=inp('weight','⚖️ Weight this morning (kg)','e.g. 64.2','decimal','Leave blank if it\'s not a weigh-in day.');
+  h+=inp('cycle','🩸 Cycle day','e.g. 14','numeric','Optional. Day 1 = first day of your period.');
+  h+=sec('FOOD');
+  h+=inp('cals','🔥 Calories','e.g. 1950','numeric');
+  h+=inp('protein','🍗 Protein (g)','e.g. 130','numeric','Target: '+esc(D.protein||'-'));
+  h+=inp('waterL','💧 Water (litres)','e.g. 2.5','decimal','Target: '+esc(D.water||'-'));
+  h+=scale('hunger','🍽️ Hunger','1 = not hungry at all, 5 = starving');
+  h+=scale('cravings','🍫 Cravings','1 = none, 5 = really strong');
+  h+='<div class="q"><div class="t">🚦 Went off plan today?</div>'+chips('offplan',[['No'],['Yes']])+'</div>';
+  h+='<div class="q"><div class="t">🫧 Digestion</div><input name="digestion" placeholder="Any bloating or issues? Or ‘all good’" value="'+esc(form.digestion)+'" oninput="keep(this)"></div>';
+  h+=sec('MOVEMENT');
+  h+=inp('steps','🚶‍♀️ Steps','e.g. 9500','numeric','Target: '+esc(D.steps||'-'));
+  h+=inp('cardio','❤️ Cardio (minutes)','e.g. 20','numeric');
+  var opts=sessions().map(function(s){return [s]});opts.push(['Rest day']);opts.push(['Missed it']);
+  h+='<div class="q"><div class="t">🏋️ Training today</div><div class="chips" style="flex-direction:column">'+opts.map(function(o){return '<button class="chip'+(form.session===o[0]?' on':'')+'" style="flex:none;text-align:left;padding:13px 14px" onclick="pick(\'session\',this.dataset.v)" data-v="'+esc(o[0])+'">'+esc(o[0])+'</button>'}).join('')+'</div></div>';
+  h+=sec('HOW YOU FEEL');
+  h+=scale('energy','⚡ Energy','1 = drained, 5 = buzzing');
+  h+=scale('motivation','💪 Motivation');
+  h+=scale('stress','🫠 Stress','1 = calm, 5 = really stressed');
+  h+=scale('soreness','🦵 Soreness','1 = none, 5 = very sore');
+  h+=sec('SLEEP');
+  h+=inp('sleep','😴 Hours slept last night','e.g. 7.5','decimal');
+  h+=scale('sleepq','🌙 Sleep quality');
+  h+=sec('THE REST');
+  h+=picsBox();
+  h+='<div class="q"><div class="t">How did today go? Anything I should know?</div><textarea name="note" placeholder="Wins, cravings, symptoms, a rubbish day, anything…" oninput="keep(this)">'+esc(form.note)+'</textarea></div>';
+  h+='<div style="margin-top:16px"><button class="btn ruby" id="save" onclick="saveLog()">Submit to Ruby ✓</button></div></div>';
+  return h;
+}
 function logView(){
+  if(D.type==='Advanced') return advLogView();
   var h=header(true)+'<div class="pad"><h1>Log my day</h1><div class="date">'+esc(D.prettyDate)+'</div>';
   h+='<div class="q"><div class="t">\u2696\ufe0f Weight this morning</div><div class="h">Only on your weigh-in days. Leave blank if not.</div><input name="weight" inputmode="decimal" placeholder="e.g. 64.2" value="'+esc(form.weight)+'" oninput="keep(this)"></div>';
   h+='<div class="q"><div class="t">\ud83d\udeb6\u200d\u2640\ufe0f Steps today</div><input name="steps" inputmode="numeric" placeholder="e.g. 8500" value="'+esc(form.steps)+'" oninput="keep(this)"></div>';
@@ -182,12 +223,13 @@ function addPics(input){
     r.readAsDataURL(f);
   });
 }
+function advFill(p){if(D.type!=='Advanced')return;var s=p.session||'';p.trained=s==='Rest day'?'Rest day':s==='Missed it'?'No':(s?'Yes':'');p.water=p.waterL?p.waterL+' L':'';p.feel=p.energy||''}
 function saveLog(){
   if(busy){toast('Hang on, photos still adding');return}
   var b=document.getElementById('save');b.disabled=true;
-  var sent=JSON.parse(JSON.stringify(form)),n=pics.length;sent.pics=n;
+  var sent=JSON.parse(JSON.stringify(form)),n=pics.length;sent.pics=n;advFill(sent);
   function finish(ids){
-    var payload=JSON.parse(JSON.stringify(form));payload.picIds=ids;payload.client=CLIENT;
+    var payload=JSON.parse(JSON.stringify(form));payload.picIds=ids;payload.client=CLIENT;advFill(payload);
     google.script.run.withFailureHandler(function(){toast('That didn\'t send. Open Log my day and press Submit again')}).saveLog(payload);
     D.todayLog=JSON.parse(JSON.stringify(form));
     if(D.loggedDates.indexOf(D.today)<0) D.loggedDates.push(D.today);
@@ -212,6 +254,8 @@ function doneView(){
   if(f.trained==='Yes') r.push(['\ud83c\udfcb\ufe0f','Session done','Another one in the bank. This is how muscle gets built.']);
   if(f.trained==='Rest day') r.push(['\ud83d\udecb\ufe0f','Rest day','Rest is when your muscles actually grow, so enjoy it.']);
   if(f.trained==='No') r.push(['\ud83e\udd0d','No session today','No stress at all. Your steps and food still count massively.']);
+  if(f.waterL){var wt=num(D.water);if(wt&&num(f.waterL)>=wt) r.push(['\ud83d\udca7','Water hit',f.waterL+' litres. Hydrated and thriving.']);else r.push(['\ud83d\udca7','Water',f.waterL+' litres. Keep a bottle on you tomorrow and sip as you go.'])}
+  if(f.protein){var pt=num(D.protein);if(pt&&num(f.protein)>=pt) r.push(['\ud83c\udf57','Protein smashed',f.protein+'g. That\'s how we build and keep muscle.']);else r.push(['\ud83c\udf57','Protein logged',f.protein+'g. Start every meal with protein tomorrow.'])}
   if(f.water==='Hit it') r.push(['\ud83d\udca7','Water hit','Hydrated and thriving. Your training will thank you.']);
   if(f.water==='Nearly') r.push(['\ud83d\udca7','Nearly on water','Keep a bottle on you tomorrow and sip as you go.']);
   if(f.water==='Not today') r.push(['\ud83d\udca7','Water','Tomorrow, have a big glass as soon as you wake up. Easy win.']);
@@ -236,7 +280,16 @@ function workoutView(){
   return h;
 }
 
+function advCheckinView(){
+  var Q=[['q1','🏆 Biggest wins','What went well? Where do you feel you progressed?'],['q2','😮‍💨 What did you struggle with?','What didn\'t go so well? Where is there room to improve?'],['q3','🍽️ Nutrition','How did it go? Any off-plan meals, cravings or digestion issues? How was water?'],['q4','🏋️ Training','How did sessions feel? Anything feel off, any pain or form questions?'],['q5','😴 Sleep, stress and energy','Anything going on at work or at home I should know about?'],['q6','🩸 Your cycle (optional)','Where are you in your cycle and how has it affected you?'],['q7','🎯 New goals for next week','List 1 to 3 specific goals'],['q8','❓ Questions for me','Anything more I can do for you as your coach?']];
+  var h=header(true)+'<div class="pad"><h1>Sunday check-in</h1><div class="date">Takes 10 mins. I\'ll reply on Monday 💌</div>';
+  Q.forEach(function(q){h+='<div class="q"><div class="t">'+q[1]+'</div><div class="h">'+q[2]+'</div><textarea name="'+q[0]+'" oninput="keep(this)">'+esc(form[q[0]])+'</textarea></div>'});
+  h+='<div class="q"><div class="t">📸 Uploaded your 4 progress photos?</div>'+chips('photos',[['Yes'],['Not yet']])+(D.photos?'<a class="watch" href="'+esc(D.photos)+'" target="_blank">Open my photo folder</a>':'')+'</div>';
+  h+='<div style="margin-top:16px"><button class="btn ruby" id="save" onclick="saveCheckin()">Submit to Ruby ✓</button></div></div>';
+  return h;
+}
 function checkinView(){
+  if(D.type==='Advanced') return advCheckinView();
   var h=header(true)+'<div class="pad"><h1>Sunday check-in</h1><div class="date">Takes 5 mins. I\'ll reply on Monday \ud83d\udc8c</div>';
   h+='<div class="q"><div class="t">\ud83c\udfc6 Biggest win this week</div><textarea name="win" oninput="keep(this)">'+esc(form.win)+'</textarea></div>';
   h+='<div class="q"><div class="t">\ud83d\ude2e\u200d\ud83d\udca8 What did you struggle with?</div><textarea name="struggle" oninput="keep(this)">'+esc(form.struggle)+'</textarea></div>';
