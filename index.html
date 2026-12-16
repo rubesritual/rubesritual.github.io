@@ -13,7 +13,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--blush);font-family:Montserrat,system-ui,sans-serif;color:var(--dark);touch-action:manipulation;-webkit-text-size-adjust:100%}
 .app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:40px}
-.top{background:var(--dark);color:var(--pink);text-align:center;font-size:11px;font-weight:700;letter-spacing:3px;padding:14px 16px}
+.top{background:var(--dark);color:var(--pink);text-align:center;font-size:11px;font-weight:700;letter-spacing:3px;padding:10px 16px}
 .topwrap .back{position:absolute;left:8px;top:4px;background:none;border:0;color:var(--pink);font:700 15px Montserrat;padding:6px 8px}
 .topwrap{position:relative}
 .pad{padding:18px 16px 0}
@@ -125,7 +125,7 @@ input:focus,textarea:focus{border-color:var(--ruby)}
 </style>
 </head>
 <body>
-<div class="app" id="app"><div class="topwrap"><div class="top">RUBY HARRISON COACHING</div></div><div class="loading">Loading your day&#x2026;</div></div>
+<div class="app" id="app"><div class="topwrap"><div class="top"><img src="logo.png" alt="Ruby Harrison Coaching" style="height:36px;display:block;margin:0 auto"></div></div><div class="loading">Loading your day&#x2026;</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -151,7 +151,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show')},2200)}
 function go(v,s){if(v==='checkin'&&view!=='checkin'){form={};}view=v;session=s||null;render();window.scrollTo(0,0)}
 function sessions(){var seen={},out=[];D.workouts.forEach(function(w){if(!seen[w.session]){seen[w.session]=1;out.push(w.session)}});return out}
-function header(back){return '<div class="topwrap"><div class="top">RUBY HARRISON COACHING</div>'+(back?'<button class="back" onclick="go(\'home\')">\u2039 Back</button>':'')+'</div>'}
+function header(back){return '<div class="topwrap"><div class="top"><img src="logo.png" alt="Ruby Harrison Coaching" style="height:36px;display:block;margin:0 auto"></div>'+(back?'<button class="back" onclick="go(\'home\')">\u2039 Back</button>':'')+'</div>'}
 
 function render(){
   var a=document.getElementById('app');
