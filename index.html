@@ -108,6 +108,12 @@ input:focus,textarea:focus{border-color:var(--ruby)}
 .avg .g b{display:block;color:var(--ruby);font-size:15px}
 .avg .g small{font-size:10px;color:var(--muted);font-weight:600}
 .hist{background:#ECE6E9;border-radius:14px;padding:11px 14px;color:#6f6670;font-size:12px;line-height:1.5}
+.wel{position:fixed;inset:0;background:rgba(42,10,31,.85);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.wel .box{background:var(--blush);width:100%;max-width:480px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+.wel h2{margin:0 0 4px;font-size:24px;font-weight:800}
+.wel .st{display:flex;gap:12px;background:var(--white);border-radius:16px;padding:14px;margin-top:10px;font-size:14px;line-height:1.45}
+.wel .st .nb{flex:0 0 30px;height:30px;border-radius:50%;background:var(--ruby);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.wel .st b{display:block;font-size:15px;margin-bottom:2px}
 .hist b{color:#4d4450;font-size:13px}
 </style>
 </head>
@@ -203,9 +209,28 @@ function home(){
   h+='<button class="row" onclick="go(\'checkin\')">\ud83d\udcdd Sunday check-in<span class="arrow">\u203a</span></button>';
   if(D.photos) h+='<a class="row" href="'+esc(D.photos)+'" target="_blank">\ud83d\udcf8 Upload my photos<span class="arrow">\u203a</span></a>';
   if(D.whatsapp) h+='<a class="row" href="https://wa.me/'+esc(D.whatsapp)+'" target="_blank">\ud83d\udcac Message Ruby<span class="arrow">\u203a</span></a>';
+  h+='<button class="row" onclick="welcome(true)">\u2753 How to use my app<span class="arrow">\u203a</span></button>';
   h+='</div><div class="foot">@rubyharrisonfit</div></div>';
   return h;
 }
+function isApp(){return window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)}
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
+function welcome(force){
+  var k='rhc_welcome_'+CLIENT;try{if(!force&&localStorage.getItem(k))return}catch(e){}
+  var steps=[];
+  if(!isApp()) steps.push(['Put me on your home screen 📲',isIOS()
+    ?'Tap the <b style="display:inline">Share</b> button at the bottom of Safari (the square with the arrow), scroll down, tap <b style="display:inline">Add to Home Screen</b>, then <b style="display:inline">Add</b>. Then open me from your home screen like a normal app.'
+    :'Tap the <b style="display:inline">⋮</b> menu at the top of Chrome, then <b style="display:inline">Add to Home screen</b>. Then open me from your home screen like a normal app.']);
+  steps.push(['Log your day 📝','Morning: pop your weight in (on weigh-in days) and your sleep. Night: add your calories, protein, carbs and fat from MyFitnessPal, your steps and training. It saves as you go, so open it as often as you like.']);
+  steps.push(['Follow your plan 🏋️🍽️','Your workouts (with videos) are in <b style="display:inline">Train</b>, your meal plan and supplements are in <b style="display:inline">Food</b>.']);
+  steps.push(['Sunday check-in 💌','Every Sunday before midnight, answer your check-in questions and add your 4 progress photos. I\'ll reply on Monday.']);
+  steps.push(['Watch your progress 📈','Your weekly averages build up in <b style="display:inline">Progress</b>. The trend is what matters, not one day.']);
+  var h='<div class="wel" id="wel"><div class="box"><h2>Welcome'+(D.name?', '+esc(D.name):'')+' 💎</h2><div class="muted">This is your coaching app. Here\'s everything in 1 minute.</div>';
+  steps.forEach(function(x,i){h+='<div class="st"><div class="nb">'+(i+1)+'</div><div><b>'+x[0]+'</b>'+x[1]+'</div></div>'});
+  h+='<button class="btn ruby" style="margin-top:16px" onclick="closeWel()">Got it, let\'s go ✓</button></div></div>';
+  document.body.insertAdjacentHTML('beforeend',h);
+}
+function closeWel(){try{localStorage.setItem('rhc_welcome_'+CLIENT,'1')}catch(e){}var w=document.getElementById('wel');if(w)w.remove()}
 function suppsHtml(){return (PL().supps||[]).filter(function(s){return s.name}).map(function(s){return '<div class="supp"><b>\ud83d\udc8a '+esc(s.name)+'</b><span>'+esc(s.dose||'')+(s.dose&&s.when?'<br>':'')+esc(s.when||'')+'</span></div>'}).join('')}
 function trainView(){
   var t=D.schedule[D.weekday]||'',h=header(false)+'<div class="pad"><h1>Training \ud83c\udfcb\ufe0f</h1><div class="date">Tap a workout for sets, reps and videos</div>';
@@ -420,7 +445,7 @@ function saveCheckin(){
   keys.forEach(function(k){apiCall('uploadPic',[cpics[k],k,CLIENT,'progress']).then(function(id){ids.push(id);if(!--left)send()},function(){if(!--left)send()})});
 }
 
-if(!CLIENT){document.getElementById('app').innerHTML=header(false)+'<div class="loading">This link is missing your name. Ask Ruby to send it again \ud83d\udc8e</div>'}else google.script.run.withSuccessHandler(function(d){D=d;render()})
+if(!CLIENT){document.getElementById('app').innerHTML=header(false)+'<div class="loading">This link is missing your name. Ask Ruby to send it again \ud83d\udc8e</div>'}else google.script.run.withSuccessHandler(function(d){D=d;render();welcome()})
   .withFailureHandler(function(){document.getElementById('app').innerHTML=header(false)+'<div class="loading">Couldn\'t load. Pull down to refresh.</div>'}).getData(CLIENT);
 </script>
 </body>
