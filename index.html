@@ -311,10 +311,10 @@ function logCards(){var l=D.todayLog||{},h='';
   var prompt='<div style="text-align:center;font-weight:800;color:var(--ruby);font-size:14px;margin:4px 0 8px">👇 Tap to fill it in</div>';
   if(l.am){var b=[];if(l.weight)b.push(l.weight+' kg');if(l.sleep)b.push(l.sleep+' hrs sleep');if(l.sleepq)b.push('sleep '+l.sleepq+'/5');
     h+='<div class="logged"><div class="hd">☀️ Morning ✓<button onclick="openLog(\'am\')">Edit</button></div>'+(b.length?'<div style="margin-top:6px;font-size:13px">'+esc(b.join(' · '))+'</div>':'')+'</div>'}
-  else h+=prompt+'<button class="btn ruby" style="box-shadow:0 6px 0 #5a0d1c;font-size:17px" onclick="openLog(\'am\')">☀️ Morning check-in ›<small style="display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px">'+(weighDay()?'weigh-in day · ':'')+'weight & sleep · 30 secs</small></button>';
+  else h+=prompt+'<button class="btn ruby" style="box-shadow:0 6px 0 #5a0d1c;font-size:17px;flex-direction:column;gap:0" onclick="openLog(\'am\')">☀️ Morning check-in ›<small style="display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px">'+(weighDay()?'weigh-in day · ':'')+'weight & sleep · 30 secs</small></button>';
   h+='<div style="height:12px"></div>';
   if(l.done) h+=loggedCard(l);
-  else h+=(l.am?prompt:'')+'<button class="btn dark" style="box-shadow:0 6px 0 #000;font-size:17px" onclick="openLog(\'pm\')">🌙 Evening log ›<small style="display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px">food from MyFitnessPal, steps, training · 2 mins</small></button>';
+  else h+=(l.am?prompt:'')+'<button class="btn dark" style="box-shadow:0 6px 0 #000;font-size:17px;flex-direction:column;gap:0" onclick="openLog(\'pm\')">🌙 Evening log ›<small style="display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px">food from MyFitnessPal, steps, training · 2 mins</small></button>';
   return h}
 function chips(field,opts,big){return '<div class="chips">'+opts.map(function(o){var v=o[0],lab=o[1]||o[0];return '<button class="chip'+(big?' big':'')+(String(form[field])===String(v)?' on':'')+'" data-v="'+esc(v)+'" onclick="pick(\''+field+'\',this.dataset.v)">'+lab+'</button>'}).join('')+'</div>'}
 function pick(f,v){form[f]=(String(form[f])===String(v))?'':v;render();autoSave()}
