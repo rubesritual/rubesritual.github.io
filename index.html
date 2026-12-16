@@ -5,6 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RH Coaching">
 <meta name="theme-color" content="#2A0A1F">
+<link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -114,6 +115,12 @@ input:focus,textarea:focus{border-color:var(--ruby)}
 .wel .st{display:flex;gap:12px;background:var(--white);border-radius:16px;padding:14px;margin-top:10px;font-size:14px;line-height:1.45}
 .wel .st .nb{flex:0 0 30px;height:30px;border-radius:50%;background:var(--ruby);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
 .wel .st b{display:block;font-size:15px;margin-bottom:2px}
+.getapp{display:flex;align-items:center;gap:12px;background:var(--dark);color:#fff;border-radius:18px;padding:14px 16px;margin-top:14px;border:0;width:100%;text-align:left;font:600 13px Montserrat}
+.getapp b{display:block;font-size:16px;color:var(--pink);margin-bottom:2px}
+.getapp .ic{font-size:30px}
+.howst{background:var(--white);border-radius:16px;padding:14px;margin-top:10px;font-size:15px;line-height:1.5;display:flex;gap:12px}
+.howst .nb{flex:0 0 32px;height:32px;border-radius:50%;background:var(--ruby);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.key{display:inline-block;background:var(--dark);color:var(--pink);border-radius:8px;padding:1px 8px;font-weight:800;font-size:14px}
 .hist b{color:#4d4450;font-size:13px}
 </style>
 </head>
@@ -189,6 +196,7 @@ function home(){
   h+='<h1>Hi '+esc(D.name||'')+' \ud83d\udc4b</h1><div class="date">'+esc(D.prettyDate)+'</div>';
   if(p.phase) h+='<div class="phase">'+esc(String(p.phase).toUpperCase())+'</div>';
   if(D.focus) h+='<div class="focus">\ud83d\udc8e '+esc(D.focus)+'</div>';
+  if(!isApp()) h+='<button class="getapp" onclick="howTo()"><span class="ic">\ud83d\udcf2</span><span><b>Put this app on your phone</b>Tap here and I\'ll show you how (30 seconds)</span></button>';
   h+='<div class="week">';
   D.week.forEach(function(d,i){var done=D.loggedDates.indexOf(d)>-1;h+='<div class="day"><div class="dot'+(done?' done':'')+(d===D.today?' today':'')+'">'+(done?'\u2713':'')+'</div>'+DAYS[i]+'</div>'});
   h+='</div><div style="margin-top:14px">'+(D.todayLog?loggedCard(D.todayLog):'<div style="text-align:center;font-weight:800;color:var(--ruby);font-size:14px;margin-bottom:8px">\ud83d\udc47 Tap here to log your day</div><button class="btn ruby" style="box-shadow:0 6px 0 #5a0d1c;font-size:18px" onclick="openLog()">\ud83d\udcdd Log my day \u203a</button>')+'</div>';
@@ -218,9 +226,7 @@ function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
 function welcome(force){
   var k='rhc_welcome_'+CLIENT;try{if(!force&&localStorage.getItem(k))return}catch(e){}
   var steps=[];
-  if(!isApp()) steps.push(['Put me on your home screen 📲',isIOS()
-    ?'Tap the <b style="display:inline">Share</b> button at the bottom of Safari (the square with the arrow), scroll down, tap <b style="display:inline">Add to Home Screen</b>, then <b style="display:inline">Add</b>. Then open me from your home screen like a normal app.'
-    :'Tap the <b style="display:inline">⋮</b> menu at the top of Chrome, then <b style="display:inline">Add to Home screen</b>. Then open me from your home screen like a normal app.']);
+  if(!isApp()) steps.push(['Put me on your phone 📲','After this, tap the dark <b style="display:inline">Put this app on your phone</b> button at the top of your screen and follow the steps. 30 seconds!']);
   steps.push(['Log your day 📝','Morning: pop your weight in (on weigh-in days) and your sleep. Night: add your calories, protein, carbs and fat from MyFitnessPal, your steps and training. It saves as you go, so open it as often as you like.']);
   steps.push(['Follow your plan 🏋️🍽️','Your workouts (with videos) are in <b style="display:inline">Train</b>, your meal plan and supplements are in <b style="display:inline">Food</b>.']);
   steps.push(['Sunday check-in 💌','Every Sunday before midnight, answer your check-in questions and add your 4 progress photos. I\'ll reply on Monday.']);
@@ -229,6 +235,24 @@ function welcome(force){
   steps.forEach(function(x,i){h+='<div class="st"><div class="nb">'+(i+1)+'</div><div><b>'+x[0]+'</b>'+x[1]+'</div></div>'});
   h+='<button class="btn ruby" style="margin-top:16px" onclick="closeWel()">Got it, let\'s go ✓</button></div></div>';
   document.body.insertAdjacentHTML('beforeend',h);
+}
+function howTo(){
+  var ios=isIOS(),st;
+  if(ios) st=[
+    'Make sure you\'ve opened this link in <b>Safari</b> (the compass app). If you opened it from an email, tap the link so it opens in Safari.',
+    'Tap the <span class="key">≡</span> button at the bottom, next to the web address.<br><span class="muted" style="font-size:13px">On older iPhones it\'s the <span class="key">⬆︎</span> Share button (a square with an arrow) instead.</span>',
+    'Tap <b>Share</b>, then scroll down and tap <b>Add to Home Screen</b>.',
+    'Tap <b>Add</b> in the top corner.',
+    'Done! Close Safari and open <b>RH Coaching 💎</b> from your home screen like any other app.'];
+  else st=[
+    'Open this link in <b>Chrome</b>.',
+    'Tap the <span class="key">⋮</span> menu (three dots) at the top right.',
+    'Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Add</b>.',
+    'Done! Open <b>RH Coaching 💎</b> from your home screen like any other app.'];
+  var h='<div class="wel" id="wel"><div class="box"><h2>Get the app 📲</h2><div class="muted">30 seconds, and then it\'s on your phone like a normal app.</div>';
+  st.forEach(function(x,i){h+='<div class="howst"><div class="nb">'+(i+1)+'</div><div>'+x+'</div></div>'});
+  h+='<button class="btn ruby" style="margin-top:16px" onclick="var w=document.getElementById(\'wel\');if(w)w.remove()">Got it ✓</button></div></div>';
+  var w=document.getElementById('wel');if(w)w.remove();document.body.insertAdjacentHTML('beforeend',h);
 }
 function closeWel(){try{localStorage.setItem('rhc_welcome_'+CLIENT,'1')}catch(e){}var w=document.getElementById('wel');if(w)w.remove()}
 function nextTrain(){var W=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],i=W.indexOf(D.weekday);
