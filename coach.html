@@ -68,6 +68,12 @@ select{appearance:none;-webkit-appearance:none}
 .sug div{padding:11px 12px;font-size:14px;font-weight:600;border-bottom:1px solid var(--blush);cursor:pointer}
 .sug div:hover{background:var(--blush)}
 .sug small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.dg div{background:var(--blush);border-radius:10px;padding:8px 4px;text-align:center;font-size:10px;color:var(--muted);font-weight:600}
+.dg b{display:block;color:var(--ruby);font-size:14px}
+.dd{font-size:13px;line-height:1.55;margin-top:6px}
+.dd b{color:var(--dark)}
+.qa{margin-top:10px;font-size:13px;line-height:1.5}.qa b{display:block;color:var(--ruby);font-size:12px}
 .xs{width:26px;height:26px;border-radius:50%;border:0;background:var(--dark);color:var(--pink);font:700 12px Montserrat}
 .x{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:0;background:var(--dark);color:var(--pink);font:700 13px Montserrat}
 .link{background:none;border:0;color:var(--ruby);font:700 14px Montserrat;padding:10px 0;cursor:pointer}
@@ -117,6 +123,7 @@ function listHtml(){
     '<a class="mini darkb" href="'+esc(wa(c))+'" target="_blank">Send link</a>'+
     '<button class="mini ruby" onclick="openW('+i+')">Workouts</button>'+
     '<button class="mini ruby" onclick="openP('+i+')">Plan &amp; macros</button>'+
+    '<button class="mini ruby" onclick="openD('+i+')">📊 Data</button>'+
     '<a class="mini soft" href="'+esc(c.link)+'" target="_blank">Preview app</a>'+
     '<button class="mini soft" style="color:var(--ruby)" onclick="delC('+i+')">🗑 Delete</button></div></div>'}).join('');
 }
@@ -239,6 +246,41 @@ function saveP(){var b=document.getElementById('savep');b.disabled=true;b.textCo
   ['td','ntd'].forEach(function(k){P.plan.meals[k].forEach(function(m){m.items=m.items.filter(function(it){return String(it.food||'').trim()});m.items.forEach(function(it){var mm=itemMac(it);it.p=mm.p;it.c=mm.c;it.f=mm.f;it.unit=mm.unit||it.unit||''})})});
   api('savePlan',PCODE,{steps:P.steps,water:P.water,focus:P.focus,photos:P.photos,plan:P.plan},KEY).then(function(){toast('Plan saved! It’s in her app now ✅');home()},
     function(e){b.disabled=false;b.textContent='Save plan ✓';alert('Could not save: '+e.message)})}
+
+// ---------- DATA: everything a client has logged ----------
+function openD(i){var c=clients[i];window.scrollTo(0,0);
+  document.getElementById('app').innerHTML=bar(true)+'<div class="pad"><h1>'+esc(c.name)+'’s data</h1><div class="sub">Loading…</div></div>';
+  api('getClientView',c.code,KEY).then(function(d){drawD(d,c)},function(e){alert('Could not load: '+e.message);home()})}
+function drawD(d,c){
+  function n(x){var v=parseFloat(String(x==null?'':x).replace(/,/g,''));return isNaN(v)?null:v}
+  function wk(ds){var t=new Date(ds+'T12:00:00');t.setDate(t.getDate()-((t.getDay()+6)%7));return t.toISOString().slice(0,10)}
+  function av(rows,f,dp){var v=rows.map(function(r){return n(r[f])}).filter(function(x){return x!==null});if(!v.length)return '-';var m=v.reduce(function(a,b){return a+b},0)/v.length;return dp?m.toFixed(dp):Math.round(m).toLocaleString('en-GB')}
+  var hist=(d.history||[]).slice().sort(function(a,b){return a.date<b.date?-1:1}),W={},order=[];
+  hist.forEach(function(r){var w=wk(r.date);if(!W[w]){W[w]=[];order.push(w)}W[w].push(r)});
+  var p=d.plan||{},h=bar(true)+'<div class="pad"><h1>'+esc(d.name||c.name)+'’s data</h1><div class="sub">'+(p.phase?esc(p.phase)+' · ':'')+hist.length+' days logged</div>';
+  h+='<div class="label">WEEKLY AVERAGES</div>';
+  if(!order.length) h+='<div class="card h" style="margin:0">Nothing logged yet.</div>';
+  order.slice().reverse().slice(0,8).forEach(function(w){var rows=W[w],dt=new Date(w+'T12:00:00');
+    h+='<div class="card"><div class="t" style="margin:0">Week of '+dt.getDate()+' '+dt.toLocaleString('en-GB',{month:'short'})+' <span style="font-weight:500;color:var(--muted)">· '+rows.length+'/7 days</span></div><div class="dg">'+
+    [['weight','avg weight',1],['steps','avg steps'],['cals','avg kcal'],['protein','avg protein'],['carbs','avg carbs'],['fat','avg fat'],['sleep','avg sleep',1],['energy','avg energy',1],['hunger','avg hunger',1]].map(function(x){return '<div><b>'+av(rows,x[0],x[2])+'</b>'+x[1]+'</div>'}).join('')+
+    '<div><b>'+rows.filter(function(r){return r.trained==='Yes'}).length+'</b>sessions</div></div></div>'});
+  h+='<div class="label">CHECK-INS</div>';
+  if(!(d.checkins||[]).length) h+='<div class="card h" style="margin:0">No check-ins yet.</div>';
+  var Q=[['q1','Biggest wins'],['q2','Struggled with'],['q3','Nutrition'],['q4','Training'],['q5','Sleep, stress & energy'],['q6','Cycle'],['q7','Goals for next week'],['q8','Questions for you']];
+  (d.checkins||[]).forEach(function(k){h+='<div class="card"><div class="t" style="margin:0">'+esc(k.date)+'</div>'+(k.week?'<div class="h" style="margin:4px 0 0">'+esc(k.week)+'</div>':'')+
+    Q.filter(function(q){return k[q[0]]}).map(function(q){return '<div class="qa"><b>'+q[1]+'</b>'+esc(k[q[0]])+'</div>'}).join('')+
+    (k.links?'<div class="qa"><b>Progress photos</b>'+String(k.links).split('\n').filter(Boolean).map(function(u,j){return '<a href="'+esc(u)+'" target="_blank" style="color:var(--ruby);font-weight:700;margin-right:10px">Photo '+(j+1)+'</a>'}).join('')+'</div>':(k.photos?'<div class="qa"><b>Photos</b>'+esc(k.photos)+'</div>':''))+'</div>'});
+  h+='<div class="label">EVERY DAY</div>';
+  hist.slice().reverse().forEach(function(r){var dt=new Date(r.date+'T12:00:00'),L=[];
+    function add(lab,v,u){if(v!==undefined&&v!==null&&String(v).trim()!=='')L.push('<b>'+lab+':</b> '+esc(v)+(u||''))}
+    add('Weight',r.weight,'kg');add('Sleep',r.sleep,' hrs');add('Sleep quality',r.sleepq,'/5');
+    add('Kcal',r.cals);add('Protein',r.protein,'g');add('Carbs',r.carbs,'g');add('Fat',r.fat,'g');add('Water',r.waterL||r.water,r.waterL?'L':'');
+    add('Steps',r.steps);add('Cardio',r.cardio,' mins');add('Training',r.session||r.trained);
+    add('Hunger',r.hunger,'/5');add('Cravings',r.cravings,'/5');add('Off plan',r.offplan);add('Digestion',r.digestion);
+    add('Energy',r.energy||r.feel,'/5');add('Motivation',r.motivation,'/5');add('Stress',r.stress,'/5');add('Soreness',r.soreness,'/5');add('Cycle day',r.cycle);
+    h+='<div class="card"><div class="t" style="margin:0">'+dt.toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'short'})+(r.done?' ✅':(r.am?' ☀️ morning only':''))+'</div><div class="dd">'+(L.join(' · ')||'Nothing filled in')+'</div>'+(r.note?'<div class="dd" style="font-style:italic">“'+esc(r.note)+'”</div>':'')+'</div>'});
+  document.getElementById('app').innerHTML=h+'</div>';
+}
 
 home();loadClients();
 api('getLibrary',KEY).then(function(l){LIB=l;LIBMAP={};l.forEach(function(x){LIBMAP[x.name.toLowerCase()]=x})});

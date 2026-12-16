@@ -200,7 +200,7 @@ function home(){
   if(!isApp()) h+='<button class="getapp" onclick="howTo()"><span class="ic">\ud83d\udcf2</span><span><b>Put this app on your phone</b>Tap here and I\'ll show you how (30 seconds)</span></button>';
   h+='<div class="week">';
   D.week.forEach(function(d,i){var done=D.loggedDates.indexOf(d)>-1;h+='<div class="day"><div class="dot'+(done?' done':'')+(d===D.today?' today':'')+'">'+(done?'\u2713':'')+'</div>'+DAYS[i]+'</div>'});
-  h+='</div><div style="margin-top:14px">'+(D.todayLog?loggedCard(D.todayLog):'<div style="text-align:center;font-weight:800;color:var(--ruby);font-size:14px;margin-bottom:8px">\ud83d\udc47 Tap here to log your day</div><button class="btn ruby" style="box-shadow:0 6px 0 #5a0d1c;font-size:18px" onclick="openLog()">\ud83d\udcdd Log my day \u203a</button>')+'</div>';
+  h+='</div><div style="margin-top:14px">'+logCards()+'</div>';
   if(D.weekday==='Sunday'||D.weekday==='Saturday') h+='<div class="banner" style="margin-top:12px">'+(D.weekday==='Sunday'?'It\'s check-in day \ud83d\udcdd':'Check-in is due tomorrow \ud83d\udcdd')+'<button class="btn ruby" onclick="go(\'checkin\')">Do my check-in</button></div>';
   var m=p[isTD()?'td':'ntd'];
   h+='<div class="label">TODAY\'S TARGETS \u00b7 '+(isTD()?'TRAINING DAY':'NON-TRAINING DAY')+'</div>';
@@ -305,7 +305,17 @@ function progressView(){
 }
 
 var saveT=null,saving=0;
-function openLog(){pics=[];form=JSON.parse(JSON.stringify(D.todayLog||{}));go('log')}
+var logPart='pm';
+function openLog(part){logPart=part||'pm';pics=[];form=JSON.parse(JSON.stringify(D.todayLog||{}));go('log')}
+function logCards(){var l=D.todayLog||{},h='';
+  var prompt='<div style="text-align:center;font-weight:800;color:var(--ruby);font-size:14px;margin:4px 0 8px">👇 Tap to fill it in</div>';
+  if(l.am){var b=[];if(l.weight)b.push(l.weight+' kg');if(l.sleep)b.push(l.sleep+' hrs sleep');if(l.sleepq)b.push('sleep '+l.sleepq+'/5');
+    h+='<div class="logged"><div class="hd">☀️ Morning ✓<button onclick="openLog(\'am\')">Edit</button></div>'+(b.length?'<div style="margin-top:6px;font-size:13px">'+esc(b.join(' · '))+'</div>':'')+'</div>'}
+  else h+=prompt+'<button class="btn ruby" style="box-shadow:0 6px 0 #5a0d1c;font-size:17px" onclick="openLog(\'am\')">☀️ Morning check-in ›<small style="display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px">'+(weighDay()?'weigh-in day · ':'')+'weight & sleep · 30 secs</small></button>';
+  h+='<div style="height:12px"></div>';
+  if(l.done) h+=loggedCard(l);
+  else h+=(l.am?prompt:'')+'<button class="btn dark" style="box-shadow:0 6px 0 #000;font-size:17px" onclick="openLog(\'pm\')">🌙 Evening log ›<small style="display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px">food from MyFitnessPal, steps, training · 2 mins</small></button>';
+  return h}
 function chips(field,opts,big){return '<div class="chips">'+opts.map(function(o){var v=o[0],lab=o[1]||o[0];return '<button class="chip'+(big?' big':'')+(String(form[field])===String(v)?' on':'')+'" data-v="'+esc(v)+'" onclick="pick(\''+field+'\',this.dataset.v)">'+lab+'</button>'}).join('')+'</div>'}
 function pick(f,v){form[f]=(String(form[f])===String(v))?'':v;render();autoSave()}
 function keep(el){form[el.name]=el.value;if(el.dataset.t)tgtLine(el.name);autoSave()}
@@ -321,7 +331,7 @@ function tgt(){var p=PL();return p[isTD()?'td':'ntd']||{}}
 function tgtText(k){var t=tgt(),map={cals:kc(t.p,t.c,t.f),protein:n1(t.p),carbs:n1(t.c),fat:n1(t.f)},T=map[k];if(!T)return '';var v=n1(form[k]);if(String(form[k]||'')==='')return 'Target: '+fmt(T)+(k==='cals'?' kcal':'g');var d=Math.round(v-T);return 'Target '+fmt(T)+(k==='cals'?' kcal':'g')+' · '+(Math.abs(d)<=(k==='cals'?50:5)?'✅ spot on':(d>0?'⬆️ '+fmt(d)+' over':'⬇️ '+fmt(-d)+' under'))}
 function tgtLine(k){var el=document.getElementById('tg_'+k);if(el)el.textContent=tgtText(k)}
 function macIn(k,label){return '<div><div style="font-size:12px;font-weight:700;margin-bottom:4px">'+label+'</div><input name="'+k+'" data-t="1" inputmode="decimal" value="'+esc(form[k])+'" oninput="keep(this)"><div class="h" id="tg_'+k+'" style="margin:5px 0 0;font-size:11px">'+tgtText(k)+'</div></div>'}
-function autoSave(){clearTimeout(saveT);var el=document.getElementById('svd');if(el)el.textContent='Saving…';saveT=setTimeout(function(){
+function autoSave(){return;clearTimeout(saveT);var el=document.getElementById('svd');if(el)el.textContent='Saving…';saveT=setTimeout(function(){
   var payload=JSON.parse(JSON.stringify(form));payload.client=CLIENT;payload.quiet=true;fill(payload);saving++;
   apiCall('saveLog',[payload]).then(function(){saving--;var el=document.getElementById('svd');if(el)el.textContent='✓ Saved';},function(){saving--;var el=document.getElementById('svd');if(el)el.textContent='Not saved, check your signal';});
   D.todayLog=JSON.parse(JSON.stringify(payload));delete D.todayLog.quiet;delete D.todayLog.client;
@@ -330,11 +340,14 @@ function autoSave(){clearTimeout(saveT);var el=document.getElementById('svd');if
 },1200)}
 function logView(){
   var wd=weighDay(),h=header(true)+'<div class="pad"><h1>Today\'s log</h1><div class="date">'+esc(D.prettyDate)+' · fill it in as you go, it saves by itself</div>';
-  h+='<div class="muted" id="svd" style="margin-top:6px;font-weight:700;color:var(--ruby)">'+(D.todayLog?'✓ Saved':'')+'</div>';
-  h+=sec('☀️ THIS MORNING');
+  if(logPart==='am'){
+  h=header(true)+'<div class="pad"><h1>Morning check-in ☀️</h1><div class="date">'+esc(D.prettyDate)+'</div>';
   h+='<div class="q"><div class="t">⚖️ Weight (kg)'+(wd?'':' <span style="font-weight:500;color:var(--muted)">· optional</span>')+'</div><div class="h">'+(wd?'It\'s a weigh-in day! First thing, after the loo, before food.':'Not a weigh-in day, only add it if you want to.')+'</div><input name="weight" inputmode="decimal" placeholder="e.g. 64.2" value="'+esc(form.weight)+'" oninput="keep(this)"></div>';
   h+=inp('sleep','😴 Hours slept last night','e.g. 7.5','decimal');
   h+=scale('sleepq','🌙 Sleep quality','1 = awful, 5 = amazing');
+  h+='<div style="margin-top:16px"><button class="btn ruby" id="save" onclick="saveAM()">Submit my morning ✓</button><div class="h" style="text-align:center;margin-top:8px">You can come back and edit it any time today.</div></div></div>';
+  return h;}
+  h=header(true)+'<div class="pad"><h1>Evening log 🌙</h1><div class="date">'+esc(D.prettyDate)+' · fill it in tonight, you can edit it until midnight</div>';
   h+=sec('🌙 TONIGHT · FROM MYFITNESSPAL');
   h+='<div class="q"><div class="t">🔥 What did you hit today?</div><div class="h">Copy your totals from MyFitnessPal.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+macIn('cals','Calories')+macIn('protein','Protein (g)')+macIn('carbs','Carbs (g)')+macIn('fat','Fat (g)')+'</div></div>';
   h+=inp('waterL','💧 Water (litres)','e.g. 2.5','decimal','Target: '+esc(D.water||'-'));
@@ -356,7 +369,7 @@ function logView(){
   h+=sec('✍️ THE REST');
   h+=picsBox();
   h+='<div class="q"><div class="t">How did today go? Anything I should know?</div><textarea name="note" placeholder="Wins, cravings, symptoms, a rubbish day, anything…" oninput="keep(this)">'+esc(form.note)+'</textarea></div>';
-  h+='<div style="margin-top:16px"><button class="btn ruby" id="save" onclick="saveLog()">Done for today, send to Ruby ✓</button><div class="h" style="text-align:center;margin-top:8px">Everything\'s already saved. This just lets me know you\'re finished.</div></div></div>';
+  h+='<div style="margin-top:16px"><button class="btn ruby" id="save" onclick="saveLog()">Submit to Ruby ✓</button><div class="h" style="text-align:center;margin-top:8px">You can come back and edit it any time today.</div></div></div>';
   return h;
 }
 function dropPic(i){pics.splice(i,1);render()}
@@ -381,6 +394,14 @@ function addPics(input){
     r.readAsDataURL(f);
   });
 }
+function saveAM(){var b=document.getElementById('save');b.disabled=true;b.textContent='Saving…';
+  var payload=JSON.parse(JSON.stringify(form));payload.client=CLIENT;payload.quiet=true;payload.am='1';fill(payload);
+  apiCall('saveLog',[payload]).then(function(){
+    D.todayLog=JSON.parse(JSON.stringify(payload));delete D.todayLog.quiet;delete D.todayLog.client;
+    if(D.loggedDates.indexOf(D.today)<0)D.loggedDates.push(D.today);
+    D.history=(D.history||[]).filter(function(r){return r.date!==D.today});D.history.push(Object.assign({date:D.today},D.todayLog));
+    go('home');toast('Morning done ☀️ See you tonight!')},
+  function(){b.disabled=false;b.textContent='Submit my morning ✓';toast('Didn\'t save, check your signal and try again')})}
 function fill(p){var s=p.session||'';p.trained=s==='Rest day'?'Rest day':s==='Missed it'?'No':(s?'Yes':'');p.water=p.waterL?p.waterL+' L':'';p.feel=p.energy||''}
 function saveLog(){
   if(busy){toast('Hang on, photos still adding');return}
