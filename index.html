@@ -136,7 +136,7 @@ var DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show')},2200)}
-function go(v,s){if(v==='checkin'&&view!=='checkin')form={};view=v;session=s||null;render();window.scrollTo(0,0)}
+function go(v,s){if(v==='checkin'&&view!=='checkin'){form={};}view=v;session=s||null;render();window.scrollTo(0,0)}
 function sessions(){var seen={},out=[];D.workouts.forEach(function(w){if(!seen[w.session]){seen[w.session]=1;out.push(w.session)}});return out}
 function header(back){return '<div class="topwrap"><div class="top">RUBY HARRISON COACHING</div>'+(back?'<button class="back" onclick="go(\'home\')">\u2039 Back</button>':'')+'</div>'}
 
@@ -169,10 +169,13 @@ function loggedCard(l){
   if(l.steps) rows.push(['Steps',Number(n1(l.steps)).toLocaleString('en-GB')]);
   if(l.cals) rows.push(['Calories',l.cals]);
   if(l.protein) rows.push(['Protein',l.protein+'g']);
+  if(l.carbs) rows.push(['Carbs',l.carbs+'g']);
+  if(l.fat) rows.push(['Fat',l.fat+'g']);
+  if(l.sleep) rows.push(['Sleep',l.sleep+' hrs']);
   if(l.trained) rows.push(['Trained',l.trained]);
   if(l.water) rows.push(['Water',l.water]);
   if(l.feel) rows.push(['Feeling',l.feel+'/5']);
-  return '<div class="logged"><div class="hd">\u2705 Today\'s log sent<button onclick="openLog()">Edit</button></div>'+
+  return '<div class="logged"><div class="hd">'+(l.done?'\u2705 Sent to Ruby':'\ud83d\udcdd Today\'s log \u00b7 saved')+'<button onclick="openLog()">'+(l.done?'Edit':'Keep going')+'</button></div>'+
     (rows.length?'<div class="g">'+rows.map(function(r){return '<div>'+r[0]+': <b>'+esc(r[1])+'</b></div>'}).join('')+'</div>':'')+
     (l.note?'<div style="margin-top:8px;font-size:13px">\u201c'+esc(l.note)+'\u201d</div>':'')+'</div>'}
 function home(){
@@ -183,7 +186,7 @@ function home(){
   h+='<div class="week">';
   D.week.forEach(function(d,i){var done=D.loggedDates.indexOf(d)>-1;h+='<div class="day"><div class="dot'+(done?' done':'')+(d===D.today?' today':'')+'">'+(done?'\u2713':'')+'</div>'+DAYS[i]+'</div>'});
   h+='</div><div style="margin-top:14px">'+(D.todayLog?loggedCard(D.todayLog):'<button class="btn ruby" onclick="openLog()">Log my day <small>\u00b7 1 min</small></button>')+'</div>';
-  if(D.weekday==='Sunday') h+='<div class="banner" style="margin-top:12px">It\'s check-in day \ud83d\udcdd<button class="btn ruby" onclick="go(\'checkin\')">Do my check-in</button></div>';
+  if(D.weekday==='Sunday'||D.weekday==='Saturday') h+='<div class="banner" style="margin-top:12px">'+(D.weekday==='Sunday'?'It\'s check-in day \ud83d\udcdd':'Check-in is due tomorrow \ud83d\udcdd')+'<button class="btn ruby" onclick="go(\'checkin\')">Do my check-in</button></div>';
   var m=p[isTD()?'td':'ntd'];
   h+='<div class="label">TODAY\'S TARGETS \u00b7 '+(isTD()?'TRAINING DAY':'NON-TRAINING DAY')+'</div>';
   if(m&&(m.p||m.c||m.f)){
@@ -247,67 +250,59 @@ function progressView(){
   return h+'</div>';
 }
 
-function openLog(){pics=[];var l=D.todayLog||{};form={weight:l.weight||'',steps:l.steps||'',trained:l.trained||'',water:l.water||'',feel:l.feel||'',note:l.note||'',cals:l.cals||'',protein:l.protein||''};go('log')}
-function chips(field,opts,big){return '<div class="chips">'+opts.map(function(o){var v=o[0],lab=o[1]||o[0];return '<button class="chip'+(big?' big':'')+(String(form[field])===String(v)?' on':'')+'" onclick="pick(\''+field+'\',\''+v+'\')">'+lab+'</button>'}).join('')+'</div>'}
-function pick(f,v){form[f]=v;render()}
-function keep(el){form[el.name]=el.value}
-
+var saveT=null,saving=0;
+function openLog(){pics=[];form=JSON.parse(JSON.stringify(D.todayLog||{}));go('log')}
+function chips(field,opts,big){return '<div class="chips">'+opts.map(function(o){var v=o[0],lab=o[1]||o[0];return '<button class="chip'+(big?' big':'')+(String(form[field])===String(v)?' on':'')+'" data-v="'+esc(v)+'" onclick="pick(\''+field+'\',this.dataset.v)">'+lab+'</button>'}).join('')+'</div>'}
+function pick(f,v){form[f]=(String(form[f])===String(v))?'':v;render();autoSave()}
+function keep(el){form[el.name]=el.value;if(el.dataset.t)tgtLine(el.name);autoSave()}
 function sec(t){return '<div class="label" style="margin-top:26px">'+t+'</div>'}
 function inp(name,label,ph,mode,help){return '<div class="q"><div class="t">'+label+'</div>'+(help?'<div class="h">'+help+'</div>':'')+'<input name="'+name+'" inputmode="'+(mode||'decimal')+'" placeholder="'+ph+'" value="'+esc(form[name])+'" oninput="keep(this)"></div>'}
 function scale(name,label,help){return '<div class="q"><div class="t">'+label+'</div>'+(help?'<div class="h">'+help+'</div>':'')+chips(name,[['1'],['2'],['3'],['4'],['5']])+'</div>'}
-function picsBox(){var h='<div class="q"><div class="t">📸 Food photos</div><div class="h">Snap your meals through the day and add them here before you submit (up to 6).</div>';
+function picsBox(){var h='<div class="q"><div class="t">📸 Food photos (optional)</div><div class="h">They send to me when you press the button at the bottom.</div>';
   if(pics.length){h+='<div class="pics" style="margin:0 0 10px">';pics.forEach(function(p,i){h+='<div class="pic"><img src="'+p+'"><button onclick="dropPic('+i+')">✕</button></div>'});h+='</div>'}
   if(busy) h+='<div class="muted" style="margin-bottom:10px">Adding photos…</div>';
   if(pics.length<6) h+='<label class="addpic">+ Add photos<input type="file" accept="image/*" multiple onchange="addPics(this)"></label>';
   return h+'</div>'}
-function advLogView(){
-  var h=header(true)+'<div class="pad"><h1>Log my day</h1><div class="date">'+esc(D.prettyDate)+' · fill in what you can</div>';
-  h+=sec('BODY');
-  if(weighDay()) h+=inp('weight','⚖️ Weight this morning (kg)','e.g. 64.2','decimal','It\'s a weigh-in day. First thing, after the loo, before food.');
-  h+=inp('cycle','🩸 Cycle day','e.g. 14','numeric','Optional. Day 1 = first day of your period.');
-  h+=sec('FOOD');
-  h+=inp('cals','🔥 Calories','e.g. 1950','numeric');
-  h+=inp('protein','🍗 Protein (g)','e.g. 130','numeric','Target: '+esc(D.protein||'-'));
+function tgt(){var p=PL();return p[isTD()?'td':'ntd']||{}}
+function tgtText(k){var t=tgt(),map={cals:kc(t.p,t.c,t.f),protein:n1(t.p),carbs:n1(t.c),fat:n1(t.f)},T=map[k];if(!T)return '';var v=n1(form[k]);if(String(form[k]||'')==='')return 'Target: '+fmt(T)+(k==='cals'?' kcal':'g');var d=Math.round(v-T);return 'Target '+fmt(T)+(k==='cals'?' kcal':'g')+' · '+(Math.abs(d)<=(k==='cals'?50:5)?'✅ spot on':(d>0?'⬆️ '+fmt(d)+' over':'⬇️ '+fmt(-d)+' under'))}
+function tgtLine(k){var el=document.getElementById('tg_'+k);if(el)el.textContent=tgtText(k)}
+function macIn(k,label){return '<div><div style="font-size:12px;font-weight:700;margin-bottom:4px">'+label+'</div><input name="'+k+'" data-t="1" inputmode="decimal" value="'+esc(form[k])+'" oninput="keep(this)"><div class="h" id="tg_'+k+'" style="margin:5px 0 0;font-size:11px">'+tgtText(k)+'</div></div>'}
+function autoSave(){clearTimeout(saveT);var el=document.getElementById('svd');if(el)el.textContent='Saving…';saveT=setTimeout(function(){
+  var payload=JSON.parse(JSON.stringify(form));payload.client=CLIENT;payload.quiet=true;fill(payload);saving++;
+  apiCall('saveLog',[payload]).then(function(){saving--;var el=document.getElementById('svd');if(el)el.textContent='✓ Saved';},function(){saving--;var el=document.getElementById('svd');if(el)el.textContent='Not saved, check your signal';});
+  D.todayLog=JSON.parse(JSON.stringify(payload));delete D.todayLog.quiet;delete D.todayLog.client;
+  if(D.loggedDates.indexOf(D.today)<0)D.loggedDates.push(D.today);
+  D.history=(D.history||[]).filter(function(r){return r.date!==D.today});D.history.push(Object.assign({date:D.today},D.todayLog));
+},1200)}
+function logView(){
+  var wd=weighDay(),h=header(true)+'<div class="pad"><h1>Today\'s log</h1><div class="date">'+esc(D.prettyDate)+' · fill it in as you go, it saves by itself</div>';
+  h+='<div class="muted" id="svd" style="margin-top:6px;font-weight:700;color:var(--ruby)">'+(D.todayLog?'✓ Saved':'')+'</div>';
+  h+=sec('☀️ THIS MORNING');
+  h+='<div class="q"><div class="t">⚖️ Weight (kg)'+(wd?'':' <span style="font-weight:500;color:var(--muted)">· optional</span>')+'</div><div class="h">'+(wd?'It\'s a weigh-in day! First thing, after the loo, before food.':'Not a weigh-in day, only add it if you want to.')+'</div><input name="weight" inputmode="decimal" placeholder="e.g. 64.2" value="'+esc(form.weight)+'" oninput="keep(this)"></div>';
+  h+=inp('sleep','😴 Hours slept last night','e.g. 7.5','decimal');
+  h+=scale('sleepq','🌙 Sleep quality','1 = awful, 5 = amazing');
+  h+=sec('🌙 TONIGHT · FROM MYFITNESSPAL');
+  h+='<div class="q"><div class="t">🔥 What did you hit today?</div><div class="h">Copy your totals from MyFitnessPal.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+macIn('cals','Calories')+macIn('protein','Protein (g)')+macIn('carbs','Carbs (g)')+macIn('fat','Fat (g)')+'</div></div>';
   h+=inp('waterL','💧 Water (litres)','e.g. 2.5','decimal','Target: '+esc(D.water||'-'));
-  h+=scale('hunger','🍽️ Hunger','1 = not hungry at all, 5 = starving');
+  h+=scale('hunger','🍽️ Hunger','1 = not hungry, 5 = starving');
   h+=scale('cravings','🍫 Cravings','1 = none, 5 = really strong');
   h+='<div class="q"><div class="t">🚦 Went off plan today?</div>'+chips('offplan',[['No'],['Yes']])+'</div>';
   h+='<div class="q"><div class="t">🫧 Digestion</div><input name="digestion" placeholder="Any bloating or issues? Or ‘all good’" value="'+esc(form.digestion)+'" oninput="keep(this)"></div>';
-  h+=sec('MOVEMENT');
-  h+=inp('steps','🚶‍♀️ Steps','e.g. 9500','numeric','Target: '+esc(D.steps||'-'));
+  h+=sec('🚶‍♀️ MOVEMENT');
+  h+=inp('steps','👟 Steps','e.g. 9500','numeric','Target: '+esc(D.steps||'-'));
   h+=inp('cardio','❤️ Cardio (minutes)','e.g. 20','numeric');
   var opts=sessions().map(function(s){return [s]});opts.push(['Rest day']);opts.push(['Missed it']);
   h+='<div class="q"><div class="t">🏋️ Training today</div><div class="chips" style="flex-direction:column">'+opts.map(function(o){return '<button class="chip'+(form.session===o[0]?' on':'')+'" style="flex:none;text-align:left;padding:13px 14px" onclick="pick(\'session\',this.dataset.v)" data-v="'+esc(o[0])+'">'+esc(o[0])+'</button>'}).join('')+'</div></div>';
-  h+=sec('HOW YOU FEEL');
+  h+=sec('💭 HOW YOU FEEL');
   h+=scale('energy','⚡ Energy','1 = drained, 5 = buzzing');
   h+=scale('motivation','💪 Motivation');
   h+=scale('stress','🫠 Stress','1 = calm, 5 = really stressed');
   h+=scale('soreness','🦵 Soreness','1 = none, 5 = very sore');
-  h+=sec('SLEEP');
-  h+=inp('sleep','😴 Hours slept last night','e.g. 7.5','decimal');
-  h+=scale('sleepq','🌙 Sleep quality');
-  h+=sec('THE REST');
+  h+=inp('cycle','🩸 Cycle day (optional)','e.g. 14','numeric','Day 1 = first day of your period.');
+  h+=sec('✍️ THE REST');
   h+=picsBox();
   h+='<div class="q"><div class="t">How did today go? Anything I should know?</div><textarea name="note" placeholder="Wins, cravings, symptoms, a rubbish day, anything…" oninput="keep(this)">'+esc(form.note)+'</textarea></div>';
-  h+='<div style="margin-top:16px"><button class="btn ruby" id="save" onclick="saveLog()">Submit to Ruby ✓</button></div></div>';
-  return h;
-}
-function logView(){
-  if(D.type==='Advanced') return advLogView();
-  var h=header(true)+'<div class="pad"><h1>Log my day</h1><div class="date">'+esc(D.prettyDate)+'</div>';
-  if(weighDay()) h+='<div class="q"><div class="t">\u2696\ufe0f Weight this morning (kg)</div><div class="h">It\'s a weigh-in day. First thing, after the loo, before food.</div><input name="weight" inputmode="decimal" placeholder="e.g. 64.2" value="'+esc(form.weight)+'" oninput="keep(this)"></div>';
-  h+='<div class="q"><div class="t">\ud83d\udeb6\u200d\u2640\ufe0f Steps today</div><input name="steps" inputmode="numeric" placeholder="e.g. 8500" value="'+esc(form.steps)+'" oninput="keep(this)"></div>';
-  h+='<div class="q"><div class="t">\ud83d\udd25 Calories & protein</div><div class="h">If you tracked today. Leave blank if not.</div><div style="display:flex;gap:8px"><input name="cals" inputmode="numeric" placeholder="kcal" value="'+esc(form.cals)+'" oninput="keep(this)"><input name="protein" inputmode="numeric" placeholder="protein (g)" value="'+esc(form.protein)+'" oninput="keep(this)"></div></div>';
-  h+='<div class="q"><div class="t">\ud83c\udfcb\ufe0f Did you train today?</div>'+chips('trained',[['Yes'],['No'],['Rest day']])+'</div>';
-  h+='<div class="q"><div class="t">\ud83d\udca7 Water</div>'+chips('water',[['Hit it'],['Nearly'],['Not today']])+'</div>';
-  h+='<div class="q"><div class="t">How do you feel today?</div>'+chips('feel',[['1','\ud83d\ude29'],['2','\ud83d\ude15'],['3','\ud83d\ude10'],['4','\ud83d\ude42'],['5','\ud83d\udd25']],true)+'</div>';
-  h+='<div class="q"><div class="t">\ud83d\udcf8 Food photos</div><div class="h">Snap your meals through the day and add them here before you submit (up to 6).</div>';
-  if(pics.length){h+='<div class="pics" style="margin:0 0 10px">';pics.forEach(function(p,i){h+='<div class="pic"><img src="'+p+'"><button onclick="dropPic('+i+')">\u2715</button></div>'});h+='</div>'}
-  if(busy) h+='<div class="muted" style="margin-bottom:10px">Adding photos\u2026</div>';
-  if(pics.length<6) h+='<label class="addpic">+ Add photos<input type="file" accept="image/*" multiple onchange="addPics(this)"></label>';
-  h+='</div>';
-  h+='<div class="q"><div class="t">Anything you want to tell me?</div><textarea name="note" placeholder="Wins, cravings, a rubbish day, anything\u2026" oninput="keep(this)">'+esc(form.note)+'</textarea></div>';
-  h+='<div style="margin-top:16px"><button class="btn ruby" id="save" onclick="saveLog()">Submit to Ruby \u2713</button></div></div>';
+  h+='<div style="margin-top:16px"><button class="btn ruby" id="save" onclick="saveLog()">Done for today, send to Ruby ✓</button><div class="h" style="text-align:center;margin-top:8px">Everything\'s already saved. This just lets me know you\'re finished.</div></div></div>';
   return h;
 }
 function dropPic(i){pics.splice(i,1);render()}
@@ -332,24 +327,25 @@ function addPics(input){
     r.readAsDataURL(f);
   });
 }
-function advFill(p){if(D.type!=='Advanced')return;var s=p.session||'';p.trained=s==='Rest day'?'Rest day':s==='Missed it'?'No':(s?'Yes':'');p.water=p.waterL?p.waterL+' L':'';p.feel=p.energy||''}
+function fill(p){var s=p.session||'';p.trained=s==='Rest day'?'Rest day':s==='Missed it'?'No':(s?'Yes':'');p.water=p.waterL?p.waterL+' L':'';p.feel=p.energy||''}
 function saveLog(){
   if(busy){toast('Hang on, photos still adding');return}
-  var b=document.getElementById('save');b.disabled=true;
-  var sent=JSON.parse(JSON.stringify(form)),n=pics.length;sent.pics=n;advFill(sent);
+  clearTimeout(saveT);
+  var b=document.getElementById('save');b.disabled=true;b.textContent='Sending…';
+  var n=pics.length;
   function finish(ids){
-    var payload=JSON.parse(JSON.stringify(form));payload.picIds=ids;payload.client=CLIENT;advFill(payload);
-    google.script.run.withFailureHandler(function(){toast('That didn\'t send. Open Log my day and press Submit again')}).saveLog(payload);
-    D.todayLog=JSON.parse(JSON.stringify(payload));
-    D.history=(D.history||[]).filter(function(r){return r.date!==D.today});D.history.push(Object.assign({date:D.today},payload));
+    var payload=JSON.parse(JSON.stringify(form));payload.picIds=ids;payload.client=CLIENT;fill(payload);
+    google.script.run.withFailureHandler(function(){toast('That didn\'t send. Open your log and press the button again')}).saveLog(payload);
+    D.todayLog=JSON.parse(JSON.stringify(payload));delete D.todayLog.client;delete D.todayLog.picIds;D.todayLog.done='1';
     if(D.loggedDates.indexOf(D.today)<0) D.loggedDates.push(D.today);
-    form=sent;pics=[];go('done');
+    D.history=(D.history||[]).filter(function(r){return r.date!==D.today});D.history.push(Object.assign({date:D.today},D.todayLog));
+    form=JSON.parse(JSON.stringify(payload));form.pics=n;pics=[];go('done');
   }
   if(!n){finish([]);return}
   var ids=[],left=n,done=0;
-  b.textContent='Sending photos 0/'+n+'\u2026 keep this open';
+  b.textContent='Sending photos 0/'+n+'… keep this open';
   pics.forEach(function(p,i){
-    function one(id){if(id) ids[i]=id;left--;done++;b.textContent='Sending photos '+done+'/'+n+'\u2026 keep this open';if(!left) finish(ids.filter(Boolean))}
+    function one(id){if(id) ids[i]=id;left--;done++;b.textContent='Sending photos '+done+'/'+n+'… keep this open';if(!left) finish(ids.filter(Boolean))}
     google.script.run.withSuccessHandler(one).withFailureHandler(function(){one(null)}).uploadPic(p,i+1,CLIENT);
   });
 }
@@ -366,12 +362,12 @@ function doneView(){
   if(f.trained==='No') r.push(['\ud83e\udd0d','No session today','No stress at all. Your steps and food still count massively.']);
   if(f.waterL){var wt=num(D.water);if(wt&&num(f.waterL)>=wt) r.push(['\ud83d\udca7','Water hit',f.waterL+' litres. Hydrated and thriving.']);else r.push(['\ud83d\udca7','Water',f.waterL+' litres. Keep a bottle on you tomorrow and sip as you go.'])}
   if(f.protein){var pt=num(D.protein);if(pt&&num(f.protein)>=pt) r.push(['\ud83c\udf57','Protein smashed',f.protein+'g. That\'s how we build and keep muscle.']);else r.push(['\ud83c\udf57','Protein logged',f.protein+'g. Start every meal with protein tomorrow.'])}
-  if(f.water==='Hit it') r.push(['\ud83d\udca7','Water hit','Hydrated and thriving. Your training will thank you.']);
-  if(f.water==='Nearly') r.push(['\ud83d\udca7','Nearly on water','Keep a bottle on you tomorrow and sip as you go.']);
-  if(f.water==='Not today') r.push(['\ud83d\udca7','Water','Tomorrow, have a big glass as soon as you wake up. Easy win.']);
+  if(false) r.push(['\ud83d\udca7','Water hit','Hydrated and thriving. Your training will thank you.']);
+  if(false) r.push(['\ud83d\udca7','Nearly on water','Keep a bottle on you tomorrow and sip as you go.']);
+  if(false) r.push(['\ud83d\udca7','Water','Tomorrow, have a big glass as soon as you wake up. Easy win.']);
   if(f.weight) r.push(['\u2696\ufe0f','Weigh-in logged','Remember, I look at the trend, not one number. Don\'t read into it.']);
-  if(f.feel==='1'||f.feel==='2') r.push(['\ud83e\udef6','Rough day','Thank you for telling me. I\'ll check in with you.']);
-  if(f.feel==='4'||f.feel==='5') r.push(['\ud83d\udd25','Feeling good','Love that for you. Keep that energy going.']);
+  if(f.energy==='1'||f.energy==='2') r.push(['\ud83e\udef6','Rough day','Thank you for telling me. I\'ll check in with you.']);
+  if(f.energy==='4'||f.energy==='5') r.push(['\ud83d\udd25','Feeling good','Love that for you. Keep that energy going.']);
   if(f.pics) r.push(['\ud83d\udcf8','Food photos sent',f.pics+' photo'+(f.pics>1?'s':'')+' sent. I\'ll have a look.']);
   if(f.note) r.push(['\ud83d\udc8c','Message sent','I\'ll read this and get back to you.']);
   var h=header(false)+'<div class="pad"><div style="text-align:center;padding:16px 0 6px"><div style="font-size:46px">\ud83d\udc8e</div><h1>Sent to Ruby!</h1><div class="date">Here\'s your day</div></div><div class="stack" style="margin-top:14px">';
@@ -390,31 +386,38 @@ function workoutView(){
   return h;
 }
 
-function advCheckinView(){
-  var Q=[['q1','🏆 Biggest wins','What went well? Where do you feel you progressed?'],['q2','😮‍💨 What did you struggle with?','What didn\'t go so well? Where is there room to improve?'],['q3','🍽️ Nutrition','How did it go? Any off-plan meals, cravings or digestion issues? How was water?'],['q4','🏋️ Training','How did sessions feel? Anything feel off, any pain or form questions?'],['q5','😴 Sleep, stress and energy','Anything going on at work or at home I should know about?'],['q6','🩸 Your cycle (optional)','Where are you in your cycle and how has it affected you?'],['q7','🎯 New goals for next week','List 1 to 3 specific goals'],['q8','❓ Questions for me','Anything more I can do for you as your coach?']];
-  var h=header(true)+'<div class="pad"><h1>Sunday check-in</h1><div class="date">Takes 10 mins. I\'ll reply on Monday 💌</div>';
-  Q.forEach(function(q){h+='<div class="q"><div class="t">'+q[1]+'</div><div class="h">'+q[2]+'</div><textarea name="'+q[0]+'" oninput="keep(this)">'+esc(form[q[0]])+'</textarea></div>'});
-  h+='<div class="q"><div class="t">📸 Uploaded your 4 progress photos?</div>'+chips('photos',[['Yes'],['Not yet']])+(D.photos?'<a class="watch" href="'+esc(D.photos)+'" target="_blank">Open my photo folder</a>':'')+'</div>';
+var cpics={};
+function ckDraft(){try{localStorage.setItem('rhc_ck_'+CLIENT,JSON.stringify(form))}catch(e){}}
+function checkinView(){
+  if(!form._loaded){try{var dft=JSON.parse(localStorage.getItem('rhc_ck_'+CLIENT)||'null');if(dft)form=dft}catch(e){}form._loaded=1}
+  var Q=[['q1','🏆 Biggest wins','What went well? Where do you feel you progressed?'],['q2','😮‍💨 What did you struggle with?','What didn\'t go so well? Where is there room to improve?'],['q3','🍽️ Nutrition','How did it go? Any off-plan meals, cravings or digestion issues? How was water intake?'],['q4','🏋️ Training','How did your sessions feel? Any exercises that felt off, any pain, or form questions?'],['q5','😴 Sleep, stress and energy','Anything going on at work or at home that I should know about?'],['q6','🩸 Your cycle (optional)','Where are you in your cycle and how has it affected you?'],['q7','🎯 New goals for next week','List 1 to 3 specific goals'],['q8','❓ Questions for me','Anything more I can do for you as your coach?']];
+  var rows=(D.history||[]).filter(function(r){return wkStart(r.date)===wkStart(D.today)});
+  function av(f,dp){var v=rows.map(function(r){return r[f]}).filter(function(x){return String(x||'').trim()!==''}).map(n1);if(!v.length)return '-';var m=v.reduce(function(a,b){return a+b},0)/v.length;return dp?m.toFixed(dp):fmt(m)}
+  var h=header(true)+'<div class="pad"><h1>Weekly check-in</h1><div class="date">Due Sunday before midnight. I\'ll reply on Monday 💌<br>Your answers save as you type, so you can come back to it.</div>';
+  h+='<div class="avg" style="margin-top:14px"><div class="wk">Your week so far<span>'+rows.length+'/7 days logged</span></div><div class="g"><div><b>'+av('weight',1)+'</b><small>avg weight</small></div><div><b>'+av('steps')+'</b><small>avg steps</small></div><div><b>'+av('cals')+'</b><small>avg kcal</small></div></div><div class="h" style="margin:8px 0 0">This gets sent to me with your answers.</div></div>';
+  Q.forEach(function(q){h+='<div class="q"><div class="t">'+q[1]+'</div><div class="h">'+q[2]+'</div><textarea name="'+q[0]+'" oninput="form[this.name]=this.value;ckDraft()">'+esc(form[q[0]])+'</textarea></div>'});
+  h+='<div class="q"><div class="t">📸 Progress photos</div><div class="h">Front, side, side, back. Same spot, same lighting, first thing in the morning.</div><div class="pics" style="margin:0">';
+  ['Front','Side 1','Side 2','Back'].forEach(function(k){h+=cpics[k]?'<div class="pic"><img src="'+cpics[k]+'"><button onclick="delete cpics[\''+k+'\'];render()">✕</button></div>':'<label class="pic" style="display:flex;align-items:center;justify-content:center;font:700 11px Montserrat;color:var(--ruby);border:2px dashed var(--ruby);text-align:center">+ '+k+'<input type="file" accept="image/*" style="display:none" onchange="addCPic(\''+k+'\',this)"></label>'});
+  h+='</div>'+(D.photos?'<a class="watch" href="'+esc(D.photos)+'" target="_blank">Or upload to my Google Drive folder</a>':'')+'</div>';
   h+='<div style="margin-top:16px"><button class="btn ruby" id="save" onclick="saveCheckin()">Submit to Ruby ✓</button></div></div>';
   return h;
 }
-function checkinView(){
-  if(D.type==='Advanced') return advCheckinView();
-  var h=header(true)+'<div class="pad"><h1>Sunday check-in</h1><div class="date">Takes 5 mins. I\'ll reply on Monday \ud83d\udc8c</div>';
-  h+='<div class="q"><div class="t">\ud83c\udfc6 Biggest win this week</div><textarea name="win" oninput="keep(this)">'+esc(form.win)+'</textarea></div>';
-  h+='<div class="q"><div class="t">\ud83d\ude2e\u200d\ud83d\udca8 What did you struggle with?</div><textarea name="struggle" oninput="keep(this)">'+esc(form.struggle)+'</textarea></div>';
-  h+='<div class="q"><div class="t">\u26a1 Energy this week</div>'+chips('energy',[['1'],['2'],['3'],['4'],['5']])+'</div>';
-  h+='<div class="q"><div class="t">\ud83d\ude34 Sleep this week</div>'+chips('sleep',[['1'],['2'],['3'],['4'],['5']])+'</div>';
-  h+='<div class="q"><div class="t">\ud83c\udf7d\ufe0f Hunger this week</div><div class="h">1 = never hungry, 5 = starving</div>'+chips('hunger',[['1'],['2'],['3'],['4'],['5']])+'</div>';
-  h+='<div class="q"><div class="t">\u2753 Anything you want to ask me?</div><textarea name="question" oninput="keep(this)">'+esc(form.question)+'</textarea></div>';
-  h+='<div class="q"><div class="t">\ud83d\udcf8 Uploaded your 4 progress photos?</div>'+chips('photos',[['Yes'],['Not yet']])+(D.photos?'<a class="watch" href="'+esc(D.photos)+'" target="_blank">Open my photo folder</a>':'')+'</div>';
-  h+='<div style="margin-top:16px"><button class="btn ruby" id="save" onclick="saveCheckin()">Submit to Ruby \u2713</button></div></div>';
-  return h;
-}
+function addCPic(k,input){var f=input.files&&input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){var s=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cpics[k]=c.toDataURL('image/jpeg',0.75);render()};img.src=r.result};r.readAsDataURL(f)}
 function saveCheckin(){
-  var b=document.getElementById('save');b.disabled=true;b.textContent='Sending to Ruby\u2026';
-  google.script.run.withSuccessHandler(function(){form={};go('home');toast('Check-in sent! Speak Monday \ud83d\udc8c')})
-    .withFailureHandler(function(){b.disabled=false;b.textContent='Submit to Ruby \u2713';toast('Didn\'t send, try again')}).saveCheckin(Object.assign({client:CLIENT},form));
+  var b=document.getElementById('save');b.disabled=true;b.textContent='Sending to Ruby…';
+  var keys=Object.keys(cpics),ids=[],left=keys.length;
+  var rows=(D.history||[]).filter(function(r){return wkStart(r.date)===wkStart(D.today)});
+  function av(f,dp){var v=rows.map(function(r){return r[f]}).filter(function(x){return String(x||'').trim()!==''}).map(n1);if(!v.length)return '-';var m=v.reduce(function(a,b){return a+b},0)/v.length;return dp?m.toFixed(dp):fmt(m)}
+  function send(){
+    var c=Object.assign({},form,{client:CLIENT,photos:ids.length?'Yes ('+ids.length+')':(form.photos||'No'),photoIds:ids,
+      week:'Days logged: '+rows.length+'/7 · Avg weight: '+av('weight',1)+' · Avg steps: '+av('steps')+' · Avg kcal: '+av('cals')+' · Avg protein: '+av('protein')});
+    delete c._loaded;
+    google.script.run.withSuccessHandler(function(){form={};cpics={};try{localStorage.removeItem('rhc_ck_'+CLIENT)}catch(e){}go('home');toast('Check-in sent! Speak Monday 💌')})
+      .withFailureHandler(function(){b.disabled=false;b.textContent='Submit to Ruby ✓';toast('Didn\'t send, try again')}).saveCheckin(c);
+  }
+  if(!left){send();return}
+  b.textContent='Sending photos… keep this open';
+  keys.forEach(function(k){apiCall('uploadPic',[cpics[k],k,CLIENT,'progress']).then(function(id){ids.push(id);if(!--left)send()},function(){if(!--left)send()})});
 }
 
 if(!CLIENT){document.getElementById('app').innerHTML=header(false)+'<div class="loading">This link is missing your name. Ask Ruby to send it again \ud83d\udc8e</div>'}else google.script.run.withSuccessHandler(function(d){D=d;render()})
