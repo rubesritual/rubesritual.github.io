@@ -41,8 +41,29 @@ select{appearance:none;-webkit-appearance:none}
 .sess{background:#fff;border-radius:18px;padding:14px;margin-top:14px;border:2px solid var(--pink)}
 .ex{background:var(--blush);border-radius:14px;padding:10px;margin-top:10px;position:relative}
 .ex input{background:#fff;padding:10px;font-size:15px}
-.ex .row2{display:flex;gap:8px;margin-top:8px}
-.ex .row2 input:first-child{flex:0 0 38%}
+.ex .row2{display:flex;gap:8px;margin-top:8px;align-items:center}
+.ex .row2 input{flex:0 0 45%}
+.ex textarea,.cueta{width:100%;border:2px solid var(--pink);border-radius:12px;padding:10px;font:500 15px Montserrat;background:#fff;color:var(--dark);outline:none;margin-top:8px;resize:vertical;min-height:62px;line-height:1.35}
+.vid{font:700 12px Montserrat;color:#fff;background:var(--dark);border-radius:999px;padding:8px 12px;text-decoration:none;white-space:nowrap}
+.mac{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mac label{font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+.kcal{margin-top:8px;font-weight:800;color:var(--ruby);font-size:15px}
+.seg{display:flex;gap:6px;margin-top:6px}
+.seg button{flex:1;border:2px solid var(--pink);background:var(--blush);border-radius:12px;padding:11px 4px;font:700 13px Montserrat;color:var(--dark)}
+.seg button.on{background:var(--dark);border-color:var(--dark);color:var(--pink)}
+.meal{border-radius:14px;overflow:hidden;margin-top:12px;border:2px solid var(--pink)}
+.meal .mh{background:var(--dark);color:var(--pink);padding:10px 12px;display:flex;gap:8px;align-items:center}
+.meal .mh input{background:transparent;border:0;color:#fff;font:800 15px Montserrat;padding:4px 0;flex:1}
+.meal .mh .tot{font-size:11px;font-weight:700;white-space:nowrap}
+.fi{padding:10px 12px;border-top:1px solid var(--blush);background:#fff}
+.fi .r1{display:flex;gap:8px;align-items:center}
+.fi .r1 input:first-child{flex:1}
+.fi .r1 input.q{flex:0 0 74px}
+.fi .m{font-size:12px;color:var(--muted);margin-top:5px}
+.dt{background:var(--ruby);color:#fff;border-radius:14px;padding:12px;margin-top:12px;font-weight:700;font-size:13px;line-height:1.5}
+.sup{display:grid;grid-template-columns:1.4fr 1fr 1fr 26px;gap:6px;margin-top:8px;align-items:center}
+.sup input{padding:10px;font-size:14px}
+.xs{width:26px;height:26px;border-radius:50%;border:0;background:var(--dark);color:var(--pink);font:700 12px Montserrat}
 .x{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:0;background:var(--dark);color:var(--pink);font:700 13px Montserrat}
 .link{background:none;border:0;color:var(--ruby);font:700 14px Montserrat;padding:10px 0;cursor:pointer}
 .dayrow{display:flex;align-items:center;gap:10px;margin-top:8px}
@@ -50,7 +71,8 @@ select{appearance:none;-webkit-appearance:none}
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--dark);color:var(--pink);font-weight:700;padding:14px 22px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:9}
 .toast.show{opacity:1}
 </style></head><body><div class="app" id="app"></div><div class="toast" id="toast"></div>
-<datalist id="lib"></datalist>
+<datalist id="lib"></datalist><datalist id="foods"></datalist>
+<datalist id="phases"><option>Building phase</option><option>Recomp</option><option>Fat loss phase</option><option>Maintenance</option><option>Reverse diet</option><option>Mini cut</option><option>Diet break</option><option>Prep</option></datalist>
 <script>
 var API="https://script.google.com/macros/s/AKfycbzq-yF6AocIuXIBfyyTy5HmenRxRAYqiICxclF2R-SMFRMjWqmBykyzmnuh249_aNU/exec";
 function api(fn){var args=[].slice.call(arguments,1);
@@ -92,6 +114,7 @@ function listHtml(){
   return clients.map(function(c,i){return '<div class="cl"><b>'+esc(c.name)+'</b><span class="tag">'+c.type.toUpperCase()+'</span><div class="minis">'+
     '<a class="mini darkb" href="'+esc(wa(c))+'" target="_blank">Send link</a>'+
     '<button class="mini ruby" onclick="openW('+i+')">Workouts</button>'+
+    '<button class="mini ruby" onclick="openP('+i+')">Plan &amp; macros</button>'+
     (c.tracker?'<a class="mini soft" href="'+esc(c.tracker)+'" target="_blank">Tracker</a>':'')+
     '<a class="mini soft" href="'+esc(c.sheet)+'" target="_blank">Progress</a>'+
     '<a class="mini soft" href="'+esc(c.link)+'" target="_blank">Preview app</a></div></div>'}).join('');
@@ -121,10 +144,12 @@ function drawW(){
   W.sessions.forEach(function(s,i){
     h+='<div class="sess"><div class="t" style="margin-top:0">Workout '+(i+1)+'</div><input placeholder="e.g. Glutes & Hamstrings" value="'+esc(s.name)+'" oninput="W.sessions['+i+'].name=this.value" onchange="drawDays()">';
     s.ex.forEach(function(x,j){
+      var L=LIBMAP[String(x.name||'').toLowerCase()];
       h+='<div class="ex"><button class="x" onclick="delEx('+i+','+j+')">✕</button>'+
         '<input list="lib" placeholder="Exercise (start typing)" value="'+esc(x.name)+'" oninput="W.sessions['+i+'].ex['+j+'].name=this.value" onchange="autoCue('+i+','+j+',this)">'+
         '<div class="row2"><input placeholder="Sets x reps" value="'+esc(x.sets)+'" oninput="W.sessions['+i+'].ex['+j+'].sets=this.value">'+
-        '<input id="cue'+i+'_'+j+'" placeholder="Coaching tip (optional)" value="'+esc(x.cue)+'" oninput="W.sessions['+i+'].ex['+j+'].cue=this.value"></div></div>';
+        (L&&L.video?'<a class="vid" href="'+esc(L.video)+'" target="_blank">▶ Check video</a>':(x.name?'<span class="h" style="margin:0">Not in library, no video</span>':''))+'</div>'+
+        '<textarea id="cue'+i+'_'+j+'" placeholder="Coaching tip (optional)" oninput="W.sessions['+i+'].ex['+j+'].cue=this.value">'+esc(x.cue)+'</textarea></div>';
     });
     h+='<button class="link" onclick="addEx('+i+')">+ Add exercise</button>'+(W.sessions.length>1?' &nbsp; <button class="link" style="color:var(--muted)" onclick="delS('+i+')">Delete this workout</button>':'')+'</div>';
   });
@@ -137,7 +162,7 @@ function drawDays(){var el=document.getElementById('daysbox');if(!el)return;var 
   el.innerHTML='<div class="h" style="margin:0 0 4px">Pick which workout goes on each day. Leave as Rest for rest days.</div>'+DAYS.map(function(d){
     var v=W.schedule[d]||'';return '<div class="dayrow"><b>'+d+'</b><select onchange="W.schedule[\''+d+'\']=this.value"><option value="">Rest</option>'+
       ns.map(function(n){return '<option'+(n===v?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select></div>'}).join('')}
-function autoCue(i,j,el){var L=LIBMAP[String(el.value).toLowerCase()];var x=W.sessions[i].ex[j];if(L&&!x.cue){x.cue=L.cue;var c=document.getElementById('cue'+i+'_'+j);if(c)c.value=L.cue}}
+function autoCue(i,j,el){var L=LIBMAP[String(el.value).toLowerCase()];var x=W.sessions[i].ex[j];x.name=el.value;if(L&&!x.cue){x.cue=L.cue}drawW()}
 function addEx(i){W.sessions[i].ex.push({name:'',sets:'',cue:''});drawW()}
 function delEx(i,j){W.sessions[i].ex.splice(j,1);drawW()}
 function addS(){W.sessions.push({name:'',ex:[{name:'',sets:'',cue:''}]});drawW()}
@@ -149,6 +174,65 @@ function saveW(){
   api('saveWorkouts',WCODE,{sessions:W.sessions,schedule:W.schedule},KEY).then(function(){toast('Saved! It’s in their app now ✅');home()},
     function(e){b.disabled=false;b.textContent='Save workouts ✓';alert('Could not save: '+e.message)});
 }
+
+// ---------- PLAN: phase, macros, weigh-ins, supplements, meal plan ----------
+var P=null,PCODE='',FOODS=null,FM={},MT='td',WD=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+function n1(x){var v=parseFloat(String(x==null?'':x).replace(',','.'));return isNaN(v)?0:v}
+function kc(p,c,f){return Math.round(n1(p)*4+n1(c)*4+n1(f)*9)}
+function fmt(n){return Math.round(n).toLocaleString('en-GB')}
+function openP(i){var c=clients[i];PCODE=c.code;window.scrollTo(0,0);
+  document.getElementById('app').innerHTML=bar(true)+'<div class="pad"><h1>'+esc(c.name)+'’s plan</h1><div class="sub">Loading…</div></div>';
+  Promise.all([api('getPlan',PCODE,KEY),FOODS?Promise.resolve(FOODS):api('getFoods',KEY)]).then(function(r){
+    FOODS=r[1];FM={};document.getElementById('foods').innerHTML=FOODS.map(function(f){FM[f.name.toLowerCase()]=f;return '<option value="'+esc(f.name)+'"></option>'}).join('');
+    var d=r[0],p=d.plan||{};
+    function meals(){return [{name:'Meal 1',items:[]},{name:'Meal 2',items:[]},{name:'Meal 3',items:[]},{name:'Meal 4',items:[]}]}
+    P={name:d.name,steps:d.steps,water:d.water,focus:d.focus,plan:{phase:p.phase||'',weigh:p.weigh||['Monday'],
+      td:p.td||{p:String(d.protein||'').replace(/[^0-9.]/g,''),c:'',f:''},ntd:p.ntd||{p:String(d.protein||'').replace(/[^0-9.]/g,''),c:'',f:''},
+      supps:p.supps||[],meals:{td:(p.meals&&p.meals.td)||meals(),ntd:(p.meals&&p.meals.ntd)||meals()}}};
+    MT='td';drawP();
+  },function(e){alert('Could not load: '+e.message);home()})}
+function itemMac(it){var f=FM[String(it.food||'').toLowerCase()];if(!f){return {p:n1(it.p),c:n1(it.c),f:n1(it.f),known:false}}
+  var per=/each/i.test(f.unit)?n1(it.qty):n1(it.qty)/100;return {p:Math.round(f.p*per*10)/10,c:Math.round(f.c*per*10)/10,f:Math.round(f.f*per*10)/10,known:true,unit:f.unit}}
+function sumItems(items){var t={p:0,c:0,f:0};items.forEach(function(it){var m=itemMac(it);t.p+=m.p;t.c+=m.c;t.f+=m.f});return t}
+function macLine(t){return fmt(kc(t.p,t.c,t.f))+' kcal · P '+fmt(t.p)+' · C '+fmt(t.c)+' · F '+fmt(t.f)}
+function drawP(){var pl=P.plan,h=bar(true)+'<div class="pad"><h1>'+esc(P.name)+'’s plan</h1><div class="sub">Everything here shows up in her app as soon as you save.</div>';
+  h+='<div class="label">PHASE</div><div class="card"><input list="phases" placeholder="e.g. Building phase" value="'+esc(pl.phase)+'" oninput="P.plan.phase=this.value">'+
+     '<div class="t">This week\'s focus <span style="font-weight:500;color:var(--muted)">(shows on her home screen)</span></div><input placeholder="e.g. Hit your steps every day" value="'+esc(P.focus)+'" oninput="P.focus=this.value"></div>';
+  h+='<div class="label">TARGETS</div><div class="card">';
+  [['td','🏋️ Training days'],['ntd','🛋️ Non-training days']].forEach(function(k){var m=pl[k[0]];
+    h+='<div class="t"'+(k[0]==='td'?' style="margin-top:0"':'')+'>'+k[1]+'</div><div class="mac">'+
+      [['p','Protein (g)'],['c','Carbs (g)'],['f','Fat (g)']].map(function(x){return '<div><label>'+x[1]+'</label><input inputmode="decimal" value="'+esc(m[x[0]])+'" oninput="P.plan.'+k[0]+'.'+x[0]+'=this.value;kcalShow(\''+k[0]+'\')"></div>'}).join('')+
+      '</div><div class="kcal" id="kc_'+k[0]+'">'+(m.p||m.c||m.f?'= '+fmt(kc(m.p,m.c,m.f))+' kcal':'Calories work themselves out')+'</div>'});
+  h+='<div class="mac" style="grid-template-columns:1fr 1fr;margin-top:14px"><div><label>Daily steps</label><input value="'+esc(P.steps)+'" oninput="P.steps=this.value"></div><div><label>Water</label><input value="'+esc(P.water)+'" oninput="P.water=this.value"></div></div></div>';
+  h+='<div class="label">WEIGH-IN DAYS</div><div class="card"><div class="h" style="margin:0 0 8px">The weight box only shows in her app on these days.</div><div class="days">'+
+     WD.map(function(d){return '<button class="d'+(pl.weigh.indexOf(d)>-1?' on':'')+'" onclick="togW(\''+d+'\')">'+d.slice(0,2)+'</button>'}).join('')+'</div>'+
+     '<div class="seg"><button onclick="P.plan.weigh=WD.slice();drawP()">Every day</button><button onclick="P.plan.weigh=[\'Monday\'];drawP()">Mondays only</button><button onclick="P.plan.weigh=[];drawP()">No weigh-ins</button></div></div>';
+  h+='<div class="label">SUPPLEMENTS</div><div class="card">'+(pl.supps.length?'<div class="sup" style="margin:0;font-size:11px;font-weight:700;color:var(--muted)"><span>Supplement</span><span>Amount</span><span>When</span><span></span></div>':'<div class="h" style="margin:0">None yet.</div>');
+  pl.supps.forEach(function(s,i){h+='<div class="sup"><input placeholder="e.g. Creatine" value="'+esc(s.name)+'" oninput="P.plan.supps['+i+'].name=this.value"><input placeholder="5g" value="'+esc(s.dose)+'" oninput="P.plan.supps['+i+'].dose=this.value"><input placeholder="Morning" value="'+esc(s.when)+'" oninput="P.plan.supps['+i+'].when=this.value"><button class="xs" onclick="P.plan.supps.splice('+i+',1);drawP()">✕</button></div>'});
+  h+='<button class="link" onclick="P.plan.supps.push({name:\'\',dose:\'\',when:\'\'});drawP()">+ Add supplement</button></div>';
+  h+='<div class="label">MEAL PLAN</div><div class="seg"><button class="'+(MT==='td'?'on':'')+'" onclick="MT=\'td\';drawP()">Training day</button><button class="'+(MT==='ntd'?'on':'')+'" onclick="MT=\'ntd\';drawP()">Non-training day</button></div>';
+  var ms=pl.meals[MT],tot={p:0,c:0,f:0};
+  ms.forEach(function(m,i){var t=sumItems(m.items);tot.p+=t.p;tot.c+=t.c;tot.f+=t.f;
+    h+='<div class="meal"><div class="mh"><input value="'+esc(m.name)+'" oninput="P.plan.meals[MT]['+i+'].name=this.value"><span class="tot">'+fmt(kc(t.p,t.c,t.f))+' kcal · P '+fmt(t.p)+'</span><button class="xs" style="background:var(--ruby)" onclick="if(confirm(\'Delete this meal?\')){P.plan.meals[MT].splice('+i+',1);drawP()}">✕</button></div>';
+    m.items.forEach(function(it,j){var mm=itemMac(it);
+      h+='<div class="fi"><div class="r1"><input list="foods" placeholder="Food (start typing)" value="'+esc(it.food)+'" onchange="setF('+i+','+j+',\'food\',this.value)">'+
+        '<input class="q" inputmode="decimal" placeholder="'+(mm.unit&&/each/i.test(mm.unit)?'how many':'grams')+'" value="'+esc(it.qty)+'" onchange="setF('+i+','+j+',\'qty\',this.value)"><button class="xs" onclick="P.plan.meals[MT]['+i+'].items.splice('+j+',1);drawP()">✕</button></div>'+
+        '<div class="m">'+(it.food&&!mm.known?'⚠️ Not in your food list, add it to the 🛒 Food List tab':(mm.unit?(/each/i.test(mm.unit)?'per item · ':'grams · ')+macLine(mm):''))+'</div></div>'});
+    h+='<div class="fi"><button class="link" style="padding:2px 0" onclick="P.plan.meals[MT]['+i+'].items.push({food:\'\',qty:\'\'});drawP()">+ Add food</button></div></div>'});
+  var tg=pl[MT],tk=kc(tg.p,tg.c,tg.f),dk=kc(tot.p,tot.c,tot.f);
+  h+='<button class="btn soft" onclick="P.plan.meals[MT].push({name:\'Meal '+(ms.length+1)+'\',items:[]});drawP()">+ Add meal</button>';
+  if(MT==='ntd') h+='<button class="btn soft" onclick="if(confirm(\'Copy all training day meals onto non-training day?\')){P.plan.meals.ntd=JSON.parse(JSON.stringify(P.plan.meals.td));drawP()}">Copy training day meals here</button>';
+  h+='<div class="dt">DAY TOTAL: '+macLine(tot)+'<br>TARGET: '+(tk?fmt(tk)+' kcal · P '+fmt(n1(tg.p))+' · C '+fmt(n1(tg.c))+' · F '+fmt(n1(tg.f)):'set targets above')+(tk?'<br>'+(Math.abs(dk-tk)<=50?'✅ Spot on':(dk>tk?'⬆️ '+fmt(dk-tk)+' kcal over':'⬇️ '+fmt(tk-dk)+' kcal under')):'')+'</div>';
+  h+='<button class="btn ruby" id="savep" onclick="saveP()">Save plan ✓</button></div>';
+  document.getElementById('app').innerHTML=h;
+}
+function kcalShow(k){var m=P.plan[k],el=document.getElementById('kc_'+k);if(el)el.textContent='= '+fmt(kc(m.p,m.c,m.f))+' kcal'}
+function togW(d){var w=P.plan.weigh,i=w.indexOf(d);if(i>-1)w.splice(i,1);else w.push(d);drawP()}
+function setF(i,j,k,v){P.plan.meals[MT][i].items[j][k]=v;drawP()}
+function saveP(){var b=document.getElementById('savep');b.disabled=true;b.textContent='Saving…';
+  ['td','ntd'].forEach(function(k){P.plan.meals[k].forEach(function(m){m.items=m.items.filter(function(it){return String(it.food||'').trim()});m.items.forEach(function(it){var mm=itemMac(it);it.p=mm.p;it.c=mm.c;it.f=mm.f;it.unit=mm.unit||it.unit||''})})});
+  api('savePlan',PCODE,{steps:P.steps,water:P.water,focus:P.focus,plan:P.plan},KEY).then(function(){toast('Plan saved! It’s in her app now ✅');home()},
+    function(e){b.disabled=false;b.textContent='Save plan ✓';alert('Could not save: '+e.message)})}
 
 home();loadClients();
 api('getLibrary',KEY).then(function(l){LIB=l;LIBMAP={};document.getElementById('lib').innerHTML=l.map(function(x){LIBMAP[x.name.toLowerCase()]=x;return '<option value="'+esc(x.name)+'">'+esc(x.group)+'</option>'}).join('')});

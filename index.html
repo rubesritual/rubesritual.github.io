@@ -71,6 +71,44 @@ input:focus,textarea:focus{border-color:var(--ruby)}
 .addpic input{display:none}
 .banner{background:var(--dark);color:var(--pink);border-radius:18px;padding:16px;font-weight:700}
 .banner .btn{margin-top:12px}
+.app.tabbed{padding-bottom:100px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--dark);display:flex;justify-content:center;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tabbar .in{display:flex;width:100%;max-width:480px}
+.tabbar button{flex:1;background:none;border:0;color:var(--pink);opacity:.6;font:700 11px Montserrat;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0}
+.tabbar button .i{font-size:20px}
+.tabbar button.on{opacity:1}
+.phase{display:inline-block;margin-top:8px;background:var(--dark);color:var(--pink);font-size:11px;font-weight:800;letter-spacing:1.5px;padding:6px 11px;border-radius:999px}
+.tiles.four{grid-template-columns:repeat(4,1fr)}
+.tiles.four .v{font-size:15px}
+.logged{background:#ECE6E9;border-radius:18px;padding:14px 16px;color:#6f6670}
+.logged .hd{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#4d4450;font-size:15px}
+.logged .hd button{background:#fff;border:0;border-radius:999px;padding:7px 12px;font:700 12px Montserrat;color:var(--ruby)}
+.logged .g{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px;font-size:13px}
+.logged .g b{color:#4d4450}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:2px solid var(--pink);background:var(--white);border-radius:12px;padding:12px 4px;font:700 13px Montserrat;color:var(--dark)}
+.seg button.on{background:var(--dark);border-color:var(--dark);color:var(--pink)}
+.mp{border-radius:16px;overflow:hidden;margin-top:12px;background:var(--white)}
+.mp .mh{background:var(--dark);color:var(--pink);padding:11px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
+.mp .mh span{font-size:11px;font-weight:700;color:#fff}
+.mp table{width:100%;border-collapse:collapse;font-size:13px}
+.mp td,.mp th{padding:9px 8px;text-align:right}
+.mp td:first-child,.mp th:first-child{text-align:left;padding-left:14px}
+.mp th{font-size:10px;letter-spacing:1px;color:var(--ruby);background:var(--blush);font-weight:800}
+.mp tr+tr td{border-top:1px solid var(--blush)}
+.mp .fq{color:var(--muted);font-size:11px;display:block;font-weight:600}
+.daytot{background:var(--ruby);color:#fff;border-radius:16px;padding:14px;margin-top:12px;font-weight:700;font-size:13px;line-height:1.6}
+.supp{display:flex;justify-content:space-between;align-items:center;background:var(--white);border-radius:14px;padding:13px 14px;font-size:14px}
+.supp b{font-size:15px}.supp span{color:var(--muted);font-size:12px;text-align:right}
+.avg{background:var(--white);border-radius:18px;padding:14px 16px}
+.avg .wk{font-weight:800;font-size:14px;display:flex;justify-content:space-between}
+.avg .wk span{color:var(--muted);font-weight:600;font-size:12px}
+.avg .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.avg .g div{background:var(--blush);border-radius:12px;padding:9px 6px;text-align:center}
+.avg .g b{display:block;color:var(--ruby);font-size:15px}
+.avg .g small{font-size:10px;color:var(--muted);font-weight:600}
+.hist{background:#ECE6E9;border-radius:14px;padding:11px 14px;color:#6f6670;font-size:12px;line-height:1.5}
+.hist b{color:#4d4450;font-size:13px}
 </style>
 </head>
 <body>
@@ -104,6 +142,12 @@ function header(back){return '<div class="topwrap"><div class="top">RUBY HARRISO
 
 function render(){
   var a=document.getElementById('app');
+  a.className='app'+(['home','train','food','progress'].indexOf(view)>-1?' tabbed':'');
+  var tb=document.getElementById('tabbar');if(tb)tb.remove();
+  if(['home','train','food','progress'].indexOf(view)>-1) document.body.insertAdjacentHTML('beforeend',tabbar());
+  if(view==='train') a.innerHTML=trainView();
+  if(view==='food') a.innerHTML=foodView();
+  if(view==='progress') a.innerHTML=progressView();
   if(view==='home') a.innerHTML=home();
   if(view==='log') a.innerHTML=logView();
   if(view==='workout') a.innerHTML=workoutView();
@@ -111,35 +155,99 @@ function render(){
   if(view==='done') a.innerHTML=doneView();
 }
 
+function PL(){return D.plan||{}}
+function isTD(){return !!D.schedule[D.weekday]}
+function weighDay(){var w=PL().weigh;return !w||w.indexOf(D.weekday)>-1}
+function n1(x){var v=parseFloat(String(x==null?'':x).replace(',','.'));return isNaN(v)?0:v}
+function kc(p,c,f){return Math.round(n1(p)*4+n1(c)*4+n1(f)*9)}
+function fmt(n){return Math.round(n).toLocaleString('en-GB')}
+function tabbar(){var t=[['home','\ud83c\udfe0','Today'],['train','\ud83c\udfcb\ufe0f','Train'],['food','\ud83c\udf7d\ufe0f','Food'],['progress','\ud83d\udcc8','Progress']];
+  return '<div class="tabbar" id="tabbar"><div class="in">'+t.map(function(x){return '<button class="'+(view===x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')"><span class="i">'+x[1]+'</span>'+x[2]+'</button>'}).join('')+'</div></div>'}
+function loggedCard(l){
+  var rows=[];
+  if(l.weight) rows.push(['Weight',l.weight+' kg']);
+  if(l.steps) rows.push(['Steps',Number(n1(l.steps)).toLocaleString('en-GB')]);
+  if(l.cals) rows.push(['Calories',l.cals]);
+  if(l.protein) rows.push(['Protein',l.protein+'g']);
+  if(l.trained) rows.push(['Trained',l.trained]);
+  if(l.water) rows.push(['Water',l.water]);
+  if(l.feel) rows.push(['Feeling',l.feel+'/5']);
+  return '<div class="logged"><div class="hd">\u2705 Today\'s log sent<button onclick="openLog()">Edit</button></div>'+
+    (rows.length?'<div class="g">'+rows.map(function(r){return '<div>'+r[0]+': <b>'+esc(r[1])+'</b></div>'}).join('')+'</div>':'')+
+    (l.note?'<div style="margin-top:8px;font-size:13px">\u201c'+esc(l.note)+'\u201d</div>':'')+'</div>'}
 function home(){
-  var t=D.schedule[D.weekday]||'', logged=!!D.todayLog, h=header(false)+'<div class="pad">';
+  var t=D.schedule[D.weekday]||'', p=PL(), h=header(false)+'<div class="pad">';
   h+='<h1>Hi '+esc(D.name||'')+' \ud83d\udc4b</h1><div class="date">'+esc(D.prettyDate)+'</div>';
+  if(p.phase) h+='<div class="phase">'+esc(String(p.phase).toUpperCase())+'</div>';
   if(D.focus) h+='<div class="focus">\ud83d\udc8e '+esc(D.focus)+'</div>';
   h+='<div class="week">';
   D.week.forEach(function(d,i){var done=D.loggedDates.indexOf(d)>-1;h+='<div class="day"><div class="dot'+(done?' done':'')+(d===D.today?' today':'')+'">'+(done?'\u2713':'')+'</div>'+DAYS[i]+'</div>'});
-  h+='</div>';
-  h+='<div style="margin-top:14px">'+(logged
-    ?'<button class="btn done" onclick="openLog()">\u2705 Day logged <small>\u00b7 tap to edit</small></button>'
-    :'<button class="btn ruby" onclick="openLog()">Log my day <small>\u00b7 1 min</small></button>')+'</div>';
+  h+='</div><div style="margin-top:14px">'+(D.todayLog?loggedCard(D.todayLog):'<button class="btn ruby" onclick="openLog()">Log my day <small>\u00b7 1 min</small></button>')+'</div>';
   if(D.weekday==='Sunday') h+='<div class="banner" style="margin-top:12px">It\'s check-in day \ud83d\udcdd<button class="btn ruby" onclick="go(\'checkin\')">Do my check-in</button></div>';
-  h+='<div class="label">TODAY\'S TARGETS</div><div class="tiles">'+
-     '<div class="tile"><div class="e">\ud83d\udeb6\u200d\u2640\ufe0f</div><div class="v">'+esc(D.steps)+'</div><div class="k">steps</div></div>'+
-     '<div class="tile"><div class="e">\ud83d\udca7</div><div class="v">'+esc(D.water)+'</div><div class="k">water</div></div>'+
-     '<div class="tile"><div class="e">\ud83c\udf57</div><div class="v">'+esc(D.protein)+'</div><div class="k">protein</div></div></div>';
-  h+='<div class="label">TODAY</div>';
+  var m=p[isTD()?'td':'ntd'];
+  h+='<div class="label">TODAY\'S TARGETS \u00b7 '+(isTD()?'TRAINING DAY':'NON-TRAINING DAY')+'</div>';
+  if(m&&(m.p||m.c||m.f)){
+    h+='<div class="tiles four"><div class="tile"><div class="v">'+fmt(kc(m.p,m.c,m.f))+'</div><div class="k">kcal</div></div><div class="tile"><div class="v">'+fmt(n1(m.p))+'g</div><div class="k">protein</div></div><div class="tile"><div class="v">'+fmt(n1(m.c))+'g</div><div class="k">carbs</div></div><div class="tile"><div class="v">'+fmt(n1(m.f))+'g</div><div class="k">fat</div></div></div>';
+    h+='<div class="tiles" style="grid-template-columns:1fr 1fr;margin-top:10px"><div class="tile"><div class="e">\ud83d\udeb6\u200d\u2640\ufe0f</div><div class="v">'+esc(D.steps)+'</div><div class="k">steps</div></div><div class="tile"><div class="e">\ud83d\udca7</div><div class="v">'+esc(D.water)+'</div><div class="k">water</div></div></div>';
+  } else {
+    h+='<div class="tiles"><div class="tile"><div class="e">\ud83d\udeb6\u200d\u2640\ufe0f</div><div class="v">'+esc(D.steps)+'</div><div class="k">steps</div></div><div class="tile"><div class="e">\ud83d\udca7</div><div class="v">'+esc(D.water)+'</div><div class="k">water</div></div><div class="tile"><div class="e">\ud83c\udf57</div><div class="v">'+esc(D.protein)+'</div><div class="k">protein</div></div></div>';
+  }
+  h+='<div class="label">TODAY\'S SESSION</div>';
   if(t){h+='<div class="card"><div class="today-title">'+esc(t)+'</div><div class="muted" style="margin:4px 0 14px">'+D.workouts.filter(function(w){return w.session===t}).length+' exercises \u00b7 videos for every one</div><button class="btn dark" onclick="go(\'workout\',\''+esc(t).replace(/'/g,"\\'")+'\')">Start workout \u203a</button></div>'}
   else{h+='<div class="card"><div class="today-title">Rest day \ud83d\udecb\ufe0f</div><div class="muted" style="margin-top:4px">No gym today. Get your steps in and let your muscles recover.</div></div>'}
-  h+='<div class="label">ALL WORKOUTS</div><div class="stack">';
-  sessions().forEach(function(s){h+='<button class="row" onclick="go(\'workout\',\''+esc(s).replace(/'/g,"\\'")+'\')">'+esc(s)+'<span class="arrow">\u203a</span></button>'});
-  h+='</div><div class="label">MY WEEK</div><div class="stack">';
+  if((p.supps||[]).length){h+='<div class="label">SUPPLEMENTS</div><div class="stack">'+suppsHtml()+'</div>'}
+  h+='<div class="label">MY WEEK</div><div class="stack">';
   h+='<button class="row" onclick="go(\'checkin\')">\ud83d\udcdd Sunday check-in<span class="arrow">\u203a</span></button>';
   if(D.photos) h+='<a class="row" href="'+esc(D.photos)+'" target="_blank">\ud83d\udcf8 Upload my photos<span class="arrow">\u203a</span></a>';
   if(D.whatsapp) h+='<a class="row" href="https://wa.me/'+esc(D.whatsapp)+'" target="_blank">\ud83d\udcac Message Ruby<span class="arrow">\u203a</span></a>';
   h+='</div><div class="foot">@rubyharrisonfit</div></div>';
   return h;
 }
+function suppsHtml(){return (PL().supps||[]).filter(function(s){return s.name}).map(function(s){return '<div class="supp"><b>\ud83d\udc8a '+esc(s.name)+'</b><span>'+esc(s.dose||'')+(s.dose&&s.when?'<br>':'')+esc(s.when||'')+'</span></div>'}).join('')}
+function trainView(){
+  var t=D.schedule[D.weekday]||'',h=header(false)+'<div class="pad"><h1>Training \ud83c\udfcb\ufe0f</h1><div class="date">Tap a workout for sets, reps and videos</div>';
+  h+='<div class="label">THIS WEEK</div><div class="card">';
+  ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].forEach(function(d){var s=D.schedule[d]||'';h+='<div style="display:flex;justify-content:space-between;padding:8px 0;font-size:14px'+(d===D.weekday?';font-weight:800;color:var(--ruby)':'')+'"><span>'+d+'</span><span>'+(s?esc(s):'<span style="color:var(--muted)">Rest</span>')+'</span></div>'});
+  h+='</div><div class="label">ALL WORKOUTS</div><div class="stack">';
+  sessions().forEach(function(s){h+='<button class="row" onclick="go(\'workout\',\''+esc(s).replace(/'/g,"\\'")+'\')">'+esc(s)+(s===t?' \u00b7 today':'')+'<span class="arrow">\u203a</span></button>'});
+  if(!sessions().length) h+='<div class="card muted">Ruby is putting your workouts together \ud83d\udc8e</div>';
+  return h+'</div></div>';
+}
+var foodDay=null;
+function foodView(){
+  var p=PL(),k=foodDay||(isTD()?'td':'ntd'),ms=((p.meals||{})[k])||[],tg=p[k]||{},tot={p:0,c:0,f:0};
+  var h=header(false)+'<div class="pad"><h1>Meal plan \ud83c\udf7d\ufe0f</h1><div class="date">'+(p.phase?esc(p.phase)+' \u00b7 ':'')+'today is a '+(isTD()?'training':'non-training')+' day</div>';
+  h+='<div class="seg" style="margin-top:16px"><button class="'+(k==='td'?'on':'')+'" onclick="foodDay=\'td\';render()">Training day</button><button class="'+(k==='ntd'?'on':'')+'" onclick="foodDay=\'ntd\';render()">Non-training day</button></div>';
+  var has=ms.some(function(m){return (m.items||[]).length});
+  if(!has) h+='<div class="card muted" style="margin-top:12px">Your meal plan is on its way \ud83d\udc8e</div>';
+  ms.forEach(function(m){if(!(m.items||[]).length)return;var t={p:0,c:0,f:0};m.items.forEach(function(i){t.p+=n1(i.p);t.c+=n1(i.c);t.f+=n1(i.f)});tot.p+=t.p;tot.c+=t.c;tot.f+=t.f;
+    h+='<div class="mp"><div class="mh">'+esc(m.name)+'<span>'+fmt(kc(t.p,t.c,t.f))+' kcal</span></div><table><tr><th>FOOD</th><th>KCAL</th><th>P</th><th>C</th><th>F</th></tr>';
+    m.items.forEach(function(i){h+='<tr><td><b>'+esc(i.food)+'</b><span class="fq">'+esc(i.qty)+(/each/i.test(i.unit||'')?' \u00d7':(i.unit&&/ml/i.test(i.unit)?'ml':'g'))+'</span></td><td>'+fmt(kc(i.p,i.c,i.f))+'</td><td>'+fmt(n1(i.p))+'</td><td>'+fmt(n1(i.c))+'</td><td>'+fmt(n1(i.f))+'</td></tr>'});
+    h+='</table></div>'});
+  if(has) h+='<div class="daytot">DAY TOTAL: '+fmt(kc(tot.p,tot.c,tot.f))+' kcal \u00b7 P '+fmt(tot.p)+'g \u00b7 C '+fmt(tot.c)+'g \u00b7 F '+fmt(tot.f)+'g'+(tg.p||tg.c||tg.f?'<br>TARGET: '+fmt(kc(tg.p,tg.c,tg.f))+' kcal \u00b7 P '+fmt(n1(tg.p))+'g \u00b7 C '+fmt(n1(tg.c))+'g \u00b7 F '+fmt(n1(tg.f))+'g':'')+'</div>';
+  if((p.supps||[]).length) h+='<div class="label">SUPPLEMENTS</div><div class="stack">'+suppsHtml()+'</div>';
+  return h+'<div class="foot">Swap like for like. If you\'re not sure, message me \ud83d\udc8c</div></div>';
+}
+function wkStart(ds){var d=new Date(ds+'T12:00:00');var dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow);return d.toISOString().slice(0,10)}
+function progressView(){
+  var hist=(D.history||[]).slice().sort(function(a,b){return a.date<b.date?-1:1}),wk={},order=[];
+  hist.forEach(function(r){var w=wkStart(r.date);if(!wk[w]){wk[w]=[];order.push(w)}wk[w].push(r)});
+  function avg(rows,f,dp){var v=rows.map(function(r){return r[f]}).filter(function(x){return String(x||'').trim()!==''&&!isNaN(n1(x))}).map(n1);if(!v.length)return '-';var m=v.reduce(function(a,b){return a+b},0)/v.length;return dp?m.toFixed(dp):fmt(m)}
+  var h=header(false)+'<div class="pad"><h1>My progress \ud83d\udcc8</h1><div class="date">Your weekly averages. The trend is what matters, not one day.</div>';
+  if(!order.length) h+='<div class="card muted" style="margin-top:14px">Log your first day and your averages will start showing here \ud83d\udc8e</div>';
+  order.reverse().slice(0,6).forEach(function(w,i){var rows=wk[w],d=new Date(w+'T12:00:00');
+    h+='<div class="avg" style="margin-top:12px"><div class="wk">'+(i===0&&w===wkStart(D.today)?'This week':'Week of '+d.getDate()+' '+d.toLocaleString('en-GB',{month:'short'}))+'<span>'+rows.length+'/7 days logged</span></div><div class="g">'+
+      '<div><b>'+avg(rows,'weight',1)+'</b><small>avg weight</small></div><div><b>'+avg(rows,'steps')+'</b><small>avg steps</small></div><div><b>'+rows.filter(function(r){return r.trained==='Yes'}).length+'</b><small>sessions</small></div>'+
+      '<div><b>'+avg(rows,'cals')+'</b><small>avg kcal</small></div><div><b>'+avg(rows,'protein')+'</b><small>avg protein</small></div><div><b>'+avg(rows,'feel',1)+'</b><small>avg feeling</small></div></div></div>'});
+  if(hist.length){h+='<div class="label">EVERY DAY</div><div class="stack">';
+    hist.slice().reverse().slice(0,21).forEach(function(r){var d=new Date(r.date+'T12:00:00'),bits=[];
+      if(r.weight)bits.push(r.weight+'kg');if(r.steps)bits.push(Number(n1(r.steps)).toLocaleString('en-GB')+' steps');if(r.cals)bits.push(r.cals+' kcal');if(r.protein)bits.push(r.protein+'g protein');if(r.trained)bits.push('trained: '+r.trained);
+      h+='<div class="hist"><b>'+d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</b><br>'+esc(bits.join(' \u00b7 ')||'logged')+'</div>'});
+    h+='</div>'}
+  return h+'</div>';
+}
 
-function openLog(){pics=[];var l=D.todayLog||{};form={weight:l.weight||'',steps:l.steps||'',trained:l.trained||'',water:l.water||'',feel:l.feel||'',note:l.note||''};go('log')}
+function openLog(){pics=[];var l=D.todayLog||{};form={weight:l.weight||'',steps:l.steps||'',trained:l.trained||'',water:l.water||'',feel:l.feel||'',note:l.note||'',cals:l.cals||'',protein:l.protein||''};go('log')}
 function chips(field,opts,big){return '<div class="chips">'+opts.map(function(o){var v=o[0],lab=o[1]||o[0];return '<button class="chip'+(big?' big':'')+(String(form[field])===String(v)?' on':'')+'" onclick="pick(\''+field+'\',\''+v+'\')">'+lab+'</button>'}).join('')+'</div>'}
 function pick(f,v){form[f]=v;render()}
 function keep(el){form[el.name]=el.value}
@@ -155,7 +263,7 @@ function picsBox(){var h='<div class="q"><div class="t">📸 Food photos</div><d
 function advLogView(){
   var h=header(true)+'<div class="pad"><h1>Log my day</h1><div class="date">'+esc(D.prettyDate)+' · fill in what you can</div>';
   h+=sec('BODY');
-  h+=inp('weight','⚖️ Weight this morning (kg)','e.g. 64.2','decimal','Leave blank if it\'s not a weigh-in day.');
+  if(weighDay()) h+=inp('weight','⚖️ Weight this morning (kg)','e.g. 64.2','decimal','It\'s a weigh-in day. First thing, after the loo, before food.');
   h+=inp('cycle','🩸 Cycle day','e.g. 14','numeric','Optional. Day 1 = first day of your period.');
   h+=sec('FOOD');
   h+=inp('cals','🔥 Calories','e.g. 1950','numeric');
@@ -187,8 +295,9 @@ function advLogView(){
 function logView(){
   if(D.type==='Advanced') return advLogView();
   var h=header(true)+'<div class="pad"><h1>Log my day</h1><div class="date">'+esc(D.prettyDate)+'</div>';
-  h+='<div class="q"><div class="t">\u2696\ufe0f Weight this morning</div><div class="h">Only on your weigh-in days. Leave blank if not.</div><input name="weight" inputmode="decimal" placeholder="e.g. 64.2" value="'+esc(form.weight)+'" oninput="keep(this)"></div>';
+  if(weighDay()) h+='<div class="q"><div class="t">\u2696\ufe0f Weight this morning (kg)</div><div class="h">It\'s a weigh-in day. First thing, after the loo, before food.</div><input name="weight" inputmode="decimal" placeholder="e.g. 64.2" value="'+esc(form.weight)+'" oninput="keep(this)"></div>';
   h+='<div class="q"><div class="t">\ud83d\udeb6\u200d\u2640\ufe0f Steps today</div><input name="steps" inputmode="numeric" placeholder="e.g. 8500" value="'+esc(form.steps)+'" oninput="keep(this)"></div>';
+  h+='<div class="q"><div class="t">\ud83d\udd25 Calories & protein</div><div class="h">If you tracked today. Leave blank if not.</div><div style="display:flex;gap:8px"><input name="cals" inputmode="numeric" placeholder="kcal" value="'+esc(form.cals)+'" oninput="keep(this)"><input name="protein" inputmode="numeric" placeholder="protein (g)" value="'+esc(form.protein)+'" oninput="keep(this)"></div></div>';
   h+='<div class="q"><div class="t">\ud83c\udfcb\ufe0f Did you train today?</div>'+chips('trained',[['Yes'],['No'],['Rest day']])+'</div>';
   h+='<div class="q"><div class="t">\ud83d\udca7 Water</div>'+chips('water',[['Hit it'],['Nearly'],['Not today']])+'</div>';
   h+='<div class="q"><div class="t">How do you feel today?</div>'+chips('feel',[['1','\ud83d\ude29'],['2','\ud83d\ude15'],['3','\ud83d\ude10'],['4','\ud83d\ude42'],['5','\ud83d\udd25']],true)+'</div>';
@@ -231,7 +340,8 @@ function saveLog(){
   function finish(ids){
     var payload=JSON.parse(JSON.stringify(form));payload.picIds=ids;payload.client=CLIENT;advFill(payload);
     google.script.run.withFailureHandler(function(){toast('That didn\'t send. Open Log my day and press Submit again')}).saveLog(payload);
-    D.todayLog=JSON.parse(JSON.stringify(form));
+    D.todayLog=JSON.parse(JSON.stringify(payload));
+    D.history=(D.history||[]).filter(function(r){return r.date!==D.today});D.history.push(Object.assign({date:D.today},payload));
     if(D.loggedDates.indexOf(D.today)<0) D.loggedDates.push(D.today);
     form=sent;pics=[];go('done');
   }
