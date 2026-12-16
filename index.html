@@ -191,7 +191,7 @@ function home(){
   if(D.focus) h+='<div class="focus">\ud83d\udc8e '+esc(D.focus)+'</div>';
   h+='<div class="week">';
   D.week.forEach(function(d,i){var done=D.loggedDates.indexOf(d)>-1;h+='<div class="day"><div class="dot'+(done?' done':'')+(d===D.today?' today':'')+'">'+(done?'\u2713':'')+'</div>'+DAYS[i]+'</div>'});
-  h+='</div><div style="margin-top:14px">'+(D.todayLog?loggedCard(D.todayLog):'<button class="btn ruby" onclick="openLog()">Log my day <small>\u00b7 1 min</small></button>')+'</div>';
+  h+='</div><div style="margin-top:14px">'+(D.todayLog?loggedCard(D.todayLog):'<div style="text-align:center;font-weight:800;color:var(--ruby);font-size:14px;margin-bottom:8px">\ud83d\udc47 Tap here to log your day</div><button class="btn ruby" style="box-shadow:0 6px 0 #5a0d1c;font-size:18px" onclick="openLog()">\ud83d\udcdd Log my day \u203a</button>')+'</div>';
   if(D.weekday==='Sunday'||D.weekday==='Saturday') h+='<div class="banner" style="margin-top:12px">'+(D.weekday==='Sunday'?'It\'s check-in day \ud83d\udcdd':'Check-in is due tomorrow \ud83d\udcdd')+'<button class="btn ruby" onclick="go(\'checkin\')">Do my check-in</button></div>';
   var m=p[isTD()?'td':'ntd'];
   h+='<div class="label">TODAY\'S TARGETS \u00b7 '+(isTD()?'TRAINING DAY':'NON-TRAINING DAY')+'</div>';
@@ -203,7 +203,7 @@ function home(){
   }
   h+='<div class="label">TODAY\'S SESSION</div>';
   if(t){h+='<div class="card"><div class="today-title">'+esc(t)+'</div><div class="muted" style="margin:4px 0 14px">'+D.workouts.filter(function(w){return w.session===t}).length+' exercises \u00b7 videos for every one</div><button class="btn dark" onclick="go(\'workout\',\''+esc(t).replace(/'/g,"\\'")+'\')">Start workout \u203a</button></div>'}
-  else{h+='<div class="card"><div class="today-title">Rest day \ud83d\udecb\ufe0f</div><div class="muted" style="margin-top:4px">No gym today. Get your steps in and let your muscles recover.</div></div>'}
+  else{h+='<div class="card"><div class="today-title">Rest day \ud83d\udecb\ufe0f</div><div class="muted" style="margin-top:4px">No gym today. Get your steps in and let your muscles recover.</div>'+nextTrain()+'</div>'}
   if((p.supps||[]).length){h+='<div class="label">SUPPLEMENTS</div><div class="stack">'+suppsHtml()+'</div>'}
   h+='<div class="label">MY WEEK</div><div class="stack">';
   h+='<button class="row" onclick="go(\'checkin\')">\ud83d\udcdd Sunday check-in<span class="arrow">\u203a</span></button>';
@@ -231,6 +231,9 @@ function welcome(force){
   document.body.insertAdjacentHTML('beforeend',h);
 }
 function closeWel(){try{localStorage.setItem('rhc_welcome_'+CLIENT,'1')}catch(e){}var w=document.getElementById('wel');if(w)w.remove()}
+function nextTrain(){var W=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],i=W.indexOf(D.weekday);
+  for(var k=1;k<=7;k++){var d=W[(i+k)%7];if(D.schedule[d])return '<div style="margin-top:12px;font-size:13px;font-weight:700;color:var(--ruby)">\ud83d\uddd3\ufe0f Next training day: '+(k===1?'tomorrow ('+d+')':d)+' \u00b7 '+esc(D.schedule[d])+'</div>'}
+  return ''}
 function suppsHtml(){return (PL().supps||[]).filter(function(s){return s.name}).map(function(s){return '<div class="supp"><b>\ud83d\udc8a '+esc(s.name)+'</b><span>'+esc(s.dose||'')+(s.dose&&s.when?'<br>':'')+esc(s.when||'')+'</span></div>'}).join('')}
 function trainView(){
   var t=D.schedule[D.weekday]||'',h=header(false)+'<div class="pad"><h1>Training \ud83c\udfcb\ufe0f</h1><div class="date">Tap a workout for sets, reps and videos</div>';
