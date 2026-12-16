@@ -250,7 +250,7 @@ function howTo(){
     'Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Add</b>.',
     'Done! Open <b>RH Coaching 💎</b> from your home screen like any other app.'];
   var h='<div class="wel" id="wel"><div class="box"><h2>Get the app 📲</h2><div class="muted">30 seconds, and then it\'s on your phone like a normal app.</div>';
-  if(ios) h+='<div class="label" style="margin-top:16px">▶️ WATCH ME DO IT (25 SECS)</div><video src="addapp.mp4" controls playsinline preload="metadata" style="width:62%;display:block;margin:0 auto;border-radius:18px;background:#000"></video><div class="label" style="margin-top:18px">OR FOLLOW THE STEPS</div>';
+  if(ios) h+='<div class="label" style="margin-top:16px">▶️ WATCH ME DO IT (25 SECS)</div><video src="addapp.mp4?v=2" controls playsinline preload="metadata" style="width:62%;display:block;margin:0 auto;border-radius:18px;background:#000"></video><div class="label" style="margin-top:18px">OR FOLLOW THE STEPS</div>';
   st.forEach(function(x,i){h+='<div class="howst"><div class="nb">'+(i+1)+'</div><div>'+x+'</div></div>'});
   h+='<button class="btn ruby" style="margin-top:16px" onclick="var w=document.getElementById(\'wel\');if(w)w.remove()">Got it ✓</button></div></div>';
   var w=document.getElementById('wel');if(w)w.remove();document.body.insertAdjacentHTML('beforeend',h);
