@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+<!-- © 2026 Ruby Harrison Coaching. All rights reserved. Unauthorised copying of this code or design is not permitted. -->
 <head>
 <title>Ruby Harrison Coaching</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -218,7 +219,7 @@ function home(){
   if(D.photos) h+='<a class="row" href="'+esc(D.photos)+'" target="_blank">\ud83d\udcf8 Upload my photos<span class="arrow">\u203a</span></a>';
   if(D.whatsapp) h+='<a class="row" href="https://wa.me/'+esc(D.whatsapp)+'" target="_blank">\ud83d\udcac Message Ruby<span class="arrow">\u203a</span></a>';
   h+='<button class="row" onclick="welcome(true)">\u2753 How to use my app<span class="arrow">\u203a</span></button>';
-  h+='</div><div class="foot">@rubyharrisonfit</div></div>';
+  h+='</div><div class="foot">@rubyharrisonfit<br><span style="font-size:10px">\u00a9 2026 Ruby Harrison Coaching. All rights reserved.</span></div></div>';
   return h;
 }
 function isApp(){return window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)}
