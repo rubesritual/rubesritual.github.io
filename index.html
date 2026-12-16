@@ -357,9 +357,14 @@ function logView(){
   h+='<div class="q"><div class="t">🫧 Digestion</div><input name="digestion" placeholder="Any bloating or issues? Or ‘all good’" value="'+esc(form.digestion)+'" oninput="keep(this)"></div>';
   h+=sec('🚶‍♀️ MOVEMENT');
   h+=inp('steps','👟 Steps','e.g. 9500','numeric','Target: '+esc(D.steps||'-'));
-  h+=inp('cardio','❤️ Cardio (minutes)','e.g. 20','numeric');
-  var opts=sessions().map(function(s){return [s]});opts.push(['Rest day']);opts.push(['Missed it']);
-  h+='<div class="q"><div class="t">🏋️ Training today</div><div class="chips" style="flex-direction:column">'+opts.map(function(o){return '<button class="chip'+(form.session===o[0]?' on':'')+'" style="flex:none;text-align:left;padding:13px 14px" onclick="pick(\'session\',this.dataset.v)" data-v="'+esc(o[0])+'">'+esc(o[0])+'</button>'}).join('')+'</div></div>';
+  var tr=form.session||'',trY=tr&&tr!=='No'&&tr!=='Missed it'&&tr!=='Rest day';
+  h+='<div class="q"><div class="t">🏋️ Did you train today?</div><div class="chips"><button class="chip big'+(trY?' on':'')+'" onclick="trainYN(\'Yes\')">Yes</button><button class="chip big'+(tr&&!trY?' on':'')+'" onclick="trainYN(\'No\')">No</button></div>';
+  if(trY&&sessions().length) h+='<div class="h" style="margin:12px 0 6px">Which one?</div><div class="chips" style="flex-direction:column">'+sessions().map(function(x){return '<button class="chip'+(tr===x?' on':'')+'" style="flex:none;text-align:left;padding:13px 14px" data-v="'+esc(x)+'" onclick="form.session=this.dataset.v;render()">'+esc(x)+'</button>'}).join('')+'</div>';
+  h+='</div>';
+  var cd=String(form.cardio||''),cdY=form._cy||(cd!==''&&cd!=='0');
+  h+='<div class="q"><div class="t">❤️ Did you do any cardio?</div><div class="chips"><button class="chip big'+(cdY?' on':'')+'" onclick="cardioYN(1)">Yes</button><button class="chip big'+(cd==='0'&&!form._cy?' on':'')+'" onclick="cardioYN(0)">No</button></div>';
+  if(cdY) h+='<div class="h" style="margin:12px 0 6px">How many minutes?</div><input name="cardio" inputmode="numeric" placeholder="e.g. 20" value="'+esc(cd==='0'?'':cd)+'" oninput="keep(this)">';
+  h+='</div>';
   h+=sec('💭 HOW YOU FEEL');
   h+=scale('energy','⚡ Energy','1 = drained, 5 = buzzing');
   h+=scale('motivation','💪 Motivation');
@@ -394,6 +399,8 @@ function addPics(input){
     r.readAsDataURL(f);
   });
 }
+function trainYN(v){if(v==='No')form.session='No';else{var t=form.session||'';if(!t||t==='No'||t==='Missed it'||t==='Rest day')form.session=sessions().length===1?sessions()[0]:'Trained'}render()}
+function cardioYN(y){if(y){form._cy=1;if(form.cardio==='0')form.cardio=''}else{form._cy=0;form.cardio='0'}render()}
 function saveAM(){var b=document.getElementById('save');b.disabled=true;b.textContent='Saving…';
   var payload=JSON.parse(JSON.stringify(form));payload.client=CLIENT;payload.quiet=true;payload.am='1';fill(payload);
   apiCall('saveLog',[payload]).then(function(){
@@ -402,7 +409,7 @@ function saveAM(){var b=document.getElementById('save');b.disabled=true;b.textCo
     D.history=(D.history||[]).filter(function(r){return r.date!==D.today});D.history.push(Object.assign({date:D.today},D.todayLog));
     go('home');toast('Morning done ☀️ See you tonight!')},
   function(){b.disabled=false;b.textContent='Submit my morning ✓';toast('Didn\'t save, check your signal and try again')})}
-function fill(p){var s=p.session||'';p.trained=s==='Rest day'?'Rest day':s==='Missed it'?'No':(s?'Yes':'');p.water=p.waterL?p.waterL+' L':'';p.feel=p.energy||''}
+function fill(p){delete p._cy;var s=p.session||'';p.trained=s==='Rest day'?'Rest day':(s==='Missed it'||s==='No')?'No':(s?'Yes':'');p.water=p.waterL?p.waterL+' L':'';p.feel=p.energy||''}
 function saveLog(){
   if(busy){toast('Hang on, photos still adding');return}
   clearTimeout(saveT);
